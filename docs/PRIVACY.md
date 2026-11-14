@@ -36,7 +36,7 @@ schemas, `webgpureport.org` is part of an error message, `www.w3.org` is in a co
 `w3id.org` and `www.rfc-editor.org` are names the extension compares a site's published files
 with (it never requests them), `purl.org`, `schema.org` and `www.w3.org` are identifiers of vocabularies inside the
 graph explorer's code and `github.com` is the address of force-graph's source in its header (none of them is
-contacted, they are names, not contact points), and WebLLM's own model list names `huggingface.co` repositories of models this extension does not
+contacted, they are names, not contact points), `agenticsystemcore.com` is the address of the links "Open the demo page, which offers tools" and "More at the AgenticSystemCore site" in the panel (the extension never requests it; your browser opens it only when you click the link), and WebLLM's own model list names `huggingface.co` repositories of models this extension does not
 offer.
 
 ## What is stored, and where
@@ -140,6 +140,18 @@ allowed site, with no cookie and no referrer, and nothing is sent anywhere else.
 thing: the width you give its side list, as `agsc-graph-panel` in this page's local storage (a number).
 Other nodes are read only after you tick them and press the button (see the host table above); the
 ticked origins are kept in memory for the life of the tab and are never stored.
+
+## Query and semantic tools (14 Nov 2026)
+
+The Query tab and the model's graph tool read two more files of the open node through the same tab, the same way,
+and only for an allowed site: `/graph.nq` (at most 4 MiB) and, when you open the Vocabulary tab, `/ns/agsc.ttl`
+(at most 1 MiB). Each is used only when the node's linkset names it with a SHA-256 digest and the bytes match it.
+The questions are answered by a SPARQL engine inside the extension (Oxigraph, WebAssembly, from the package): the
+query text and the rows never leave the computer, and a query cannot ask any address (`SERVICE` is refused, a
+`FROM` address is only the name of a graph in the store). Nothing is stored: the graph lives in the memory of the
+query worker and is dropped when the tab or the panel moves to another site. The text of a query, and the rows the
+model reads, go where the model runs: the same rule as every other tool result, including the one-time question
+before a remote chat service gets page content.
 
 ## Conformance page and demo pages
 
