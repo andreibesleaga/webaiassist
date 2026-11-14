@@ -3,9 +3,11 @@
 // is unchanged, ask through the confirmation gate, check again, call, record, fence.
 import { mustAsk, sameTool } from './gate';
 import type { HistorySpan } from './history';
+import { listedTools, runBuiltin } from './builtin-step';
 import type { ArgsValidator } from './ports/args-validator';
 import type { ChatUI } from './ports/chat-ui';
 import type { Clock } from './ports/clock';
+import type { GraphQuery } from './ports/graph-query';
 import type { Memory } from './ports/memory';
 import type { ModelRuntime } from './ports/model-runtime';
 import type { ToolBridge, ToolCallResult, ToolListing } from './ports/tool-bridge';
@@ -28,6 +30,8 @@ export interface AgentDeps {
   readonly siteGate?: () => Promise<boolean>;
   /** Remembers each tool's first definition on a site, to flag a later change (tool-review.ts). */
   readonly ledger?: DefinitionLedger;
+  /** The built-in graph tool (builtin-tools.ts); offered only when the scope says so. */
+  readonly builtin?: GraphQuery;
 }
 
 /** What a tool step needs to know about the run. */
@@ -39,6 +43,8 @@ export interface RunScope {
   readonly confirmEveryCall?: boolean;
   /** The user started this run by hand (panel-manual-run.ts): tools for developers stay in. */
   readonly manual?: boolean;
+  /** The panel offers the built-in graph tool on this run. */
+  readonly graphQuery?: boolean;
 }
 
 export interface LoopState {
@@ -77,7 +83,8 @@ export async function listOnSite(
   if (listing.origin === undefined || listing.origin === scope.origin) {
     const origin = listing.origin ?? scope.origin;
     const options = { ledger: deps.ledger, manual: scope.manual };
-    return { ...listing, tools: offeredTools(listing.tools, origin, options) };
+    const offered = offeredTools(listing.tools, origin, options);
+    return { ...listing, tools: listedTools(deps, scope, offered) };
   }
   state.movedTo = listing.origin;
   return undefined;
@@ -146,6 +153,11 @@ export async function runTool(
   state: LoopState,
   call: Call,
 ): Promise<boolean> {
+  if (call.tool.builtin === true) {
+    // The built-in tool reads the site's graph, so the site question comes first for it too.
+    if (!(await siteOpen(deps, state, call))) return false;
+    return runBuiltin(deps, scope, state, call);
+  }
   // Checked before the question and again after it: the page may change the tool, or the
   // tab may leave the site, while the user decides.
   if (!(await stillSame(deps, scope, state, call))) return false;

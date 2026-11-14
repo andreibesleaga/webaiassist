@@ -40,6 +40,8 @@ export interface ToolInfo {
   readonly form?: ToolForm;
   /** Written by the extension, never by the page: why the tool is flagged (tool-review.ts). */
   readonly review?: readonly ToolFlag[];
+  /** Written by WebAIAssist, not by the page (builtin-tools.ts); no page tool can have it. */
+  readonly builtin?: true;
 }
 
 export type Role = 'system' | 'user' | 'assistant' | 'tool';

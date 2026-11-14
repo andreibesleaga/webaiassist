@@ -76,6 +76,13 @@ opens a tab with the graph explorer of the AgenticSystemCore site (2D), drawn in
 `graph.jsonld`, checked against the digest in its linkset. Other nodes it names are read only after you tick
 them and press **Read the ticked nodes** (see [docs/PRIVACY.md](docs/PRIVACY.md)).
 
+The same tab has **Query**, **Vocabulary** and **Page data**. Query is a text box for a read-only SPARQL query
+(SELECT or ASK) over the node's `graph.nq`, with Run, Stop, a table of up to 200 rows and the ten example
+questions of the AgenticSystemCore vocabulary; it runs in your browser with Oxigraph (WebAssembly, in the package)
+and sends nothing. An update or a `SERVICE` clause is refused. On a node, the model has one built-in tool,
+`webaiassist_query_graph`, for counts, lists and links that the page's tools cannot give; the same engine
+answers it, and no page tool can take its name.
+
 A site that says it wants no AI input (`Content-Signal: ai-input=no` in `robots.txt`) gets no
 text sent to the model and no **Read this page**. The results of the site's own tools still go
 to the model, because you asked for them. **Use on this tab anyway** overrides this for the
@@ -91,6 +98,19 @@ local model on that tab; it is not offered with a chat endpoint.
 - **Copy diagnostics** (Options, and More in the panel): shows what it will copy, then copies it
   on a second click: versions, model, graphics adapter, built-in model state, WebMCP on the tab
   and the last error. No page text, no keys, nothing sent anywhere.
+- **Node card and help screens**: on an AgenticSystemCore node the card is headed "AgenticSystemCore
+  node, spec VERSION" (the version is the node's own), with the command to start your own node
+  as text to copy and one link to the AgenticSystemCore site. Four starter questions fill the
+  box and send nothing ("Compose a harness for my task" only when the page has `compose`). A page
+  with no tools, and a Chrome without the WebMCP switch, each get a plain help screen; the switch
+  address `chrome://flags/#enable-webmcp-testing` is shown as text to copy, because an extension
+  cannot open it.
+- **Copy report** (More in the panel, for developers): a Markdown note about the open page's
+  tools: name, title, read-only mark, schema and annotation problems, and a "Security review
+  flags" section that stays empty until its rules are connected (`src/core/review-flags.ts`). It
+  names the WebMCP draft date it was checked against (13 Nov 2026) and is informational, not a
+  score or a certification. Preview first, copy on the second click; tool names, titles and
+  descriptions only, nothing sent anywhere.
 - **Downloaded models**: after the first successful download the panel asks Chrome once to keep
   them (`navigator.storage.persist()`; Chrome decides). Options shows their total size. What an
   update does to them is in [docs/PRIVACY.md](docs/PRIVACY.md).
