@@ -26,7 +26,7 @@ import { cpuTestModels } from './shared/cpu-engine';
 import { panelGraphQuery } from './shared/graph-query-deps';
 import { createModelStore } from './shared/model-store';
 import { createRuntime } from './shared/panel-runtimes';
-import { explorerQuery } from '../ui/explorer-url';
+import { activityQuery, explorerQuery } from '../ui/explorer-url';
 import { siteDeps } from './shared/site-deps';
 import { lazyActivityLog } from './shared/activity-log';
 import { withActivity } from '../adapters/forget-activity';
@@ -169,6 +169,12 @@ async function buildDeps(bridge: MessagingToolBridge): Promise<PanelDeps> {
     openGraph: (tabId, origin) =>
       void chrome.tabs.create({
         url: chrome.runtime.getURL(`explorer.html?${explorerQuery({ tabId, origin })}`),
+      }),
+    openActivity: (tabId, origin) =>
+      void chrome.tabs.create({
+        url: chrome.runtime.getURL(
+          `explorer.html?${activityQuery(tabId === undefined || origin === undefined ? undefined : { tabId, origin })}`,
+        ),
       }),
     graphQuery: panelGraphQuery,
     builtInState: () =>

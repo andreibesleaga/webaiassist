@@ -62,6 +62,8 @@ export interface PanelDeps {
   openOptions(): void;
   /** Opens the graph explorer tab for a tab and its site (the "Graph: N items" chip); absent in tests that skip it. */
   openGraph?(tabId: number, origin: string): void;
+  /** Opens the Activity view of the explorer page; the tab and site only when the panel has them. */
+  openActivity?(tabId?: number, origin?: string): void;
   /** The model's read-only questions to the node's graph (the built-in tool); absent in tests that skip it. */
   readonly graphQuery?: GraphQuery;
   /** The model files stored in this browser (for the question before a download). */
