@@ -27,6 +27,8 @@ import { createModelStore } from './shared/model-store';
 import { createRuntime } from './shared/panel-runtimes';
 import { explorerQuery } from '../ui/explorer-url';
 import { siteDeps } from './shared/site-deps';
+import { lazyActivityLog } from './shared/activity-log';
+import { withActivity } from '../adapters/forget-activity';
 import { fromExtensionPage } from './shared/sender';
 
 const fixedTab = __WEBAIASSIST_SMOKE__
@@ -102,9 +104,12 @@ const compatDeps = {
 
 const forgetDeps = {
   // Memory is cleared even when it is off now: it may hold chats from before.
-  memory: {
-    clear: async (origin?: string) => (await (indexedDb ??= openIndexedDbMemory())).clear(origin),
-  },
+  memory: withActivity(
+    {
+      clear: async (origin?: string) => (await (indexedDb ??= openIndexedDbMemory())).clear(origin),
+    },
+    lazyActivityLog,
+  ),
   grants: new SessionSiteGrants(chrome.storage.session),
   compat: {
     unregister: (ids: string[]) => chrome.scripting.unregisterContentScripts({ ids }),
@@ -144,6 +149,7 @@ async function buildDeps(bridge: MessagingToolBridge): Promise<PanelDeps> {
       settings.memory ? (indexedDb ??= openIndexedDbMemory()) : Promise.resolve(new NoMemory()),
     targetTab,
     site: siteDeps,
+    activity: lazyActivityLog,
     readPage: (tabId) => readPageText(chrome.scripting, tabId),
     allowSite: (page) => allowSite(siteAccessDeps, page),
     enableCompat: (page) => enableCompat(compatDeps, page),

@@ -104,6 +104,11 @@ export class QuestionTrace {
     this.startedMs = clock.nowMs();
   }
 
+  /** Model calls made so far. */
+  get modelCalls(): number {
+    return this.calls.length;
+  }
+
   beginCall(messages: readonly ChatMessage[]): CallTrace {
     const began = this.clock.nowMs();
     let firstTokenMs: number | undefined;

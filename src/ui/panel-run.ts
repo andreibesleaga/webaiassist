@@ -14,6 +14,7 @@ import type { PanelController } from './panel-controller';
 import { aiBlocked, refreshPage } from './panel-page';
 import { dismissFirstRun } from './panel-notices';
 import { shownText } from './panel-problems';
+import { startActivity } from './panel-activity';
 
 /** The bridge used when the page has no tools. */
 const NO_TOOLS: ToolBridge = {
@@ -103,8 +104,9 @@ async function runQuestion(ctx: PanelController, text: string, tabId: number): P
   const pageText = pageTextFor(ctx, tabId, plan.origin);
   const siteText = siteFactsFor(ctx, plan.origin);
   const notice = withSlowStartNotice(ui);
-  const agentDeps = agentDepsFor(ctx, { model, memory, ui: notice.ui }, plan);
-  const result = await runAgent(agentDeps, {
+  const activity = await startActivity(ctx, plan.origin, text, controller.signal);
+  const agentDeps = agentDepsFor(ctx, activity.wrap({ model, memory, ui: notice.ui }), plan);
+  const result = await activity.watched(runAgent)(agentDeps, {
     tabId,
     origin: plan.origin,
     userText: text,

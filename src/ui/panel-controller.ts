@@ -8,6 +8,7 @@ import type { BuiltInState } from '../adapters/prompt-api-state';
 import type { AllowResult } from '../adapters/site-access';
 import type { ArgsValidator } from '../core/ports/args-validator';
 import type { Clock } from '../core/ports/clock';
+import type { ActivityLog } from '../core/ports/activity-log';
 import type { Memory } from '../core/ports/memory';
 import type { ModelRuntime } from '../core/ports/model-runtime';
 import type { SiteGrants } from '../core/ports/site-grants';
@@ -79,6 +80,8 @@ export interface PanelDeps {
   /** What the site publishes and the browser events the panel follows; a host without it shows
    *  the tools of the page only. */
   readonly site?: SiteDeps;
+  /** The activity log (kept only in this browser); a host without it records nothing. */
+  readonly activity?: ActivityLog;
 }
 
 export interface PanelState {
