@@ -32,6 +32,7 @@ import { startFollowing } from './panel-follow';
 import { PanelUI } from './panel-ui';
 import { reportProblem, type ReportOptions } from './panel-problems';
 import { bindQuestion } from './panel-run';
+import { DefinitionLedger } from '../core/tool-review';
 
 export type HostName = 'offscreen' | 'worker' | 'cpu';
 
@@ -106,6 +107,8 @@ export interface PanelState {
     readonly title?: string;
     readonly url?: string;
   };
+  /** The first definition of each tool seen on each site, to flag a later change (tool-review.ts). */
+  readonly ledger: DefinitionLedger;
   /** Counts refreshes: an answer that comes back after a newer refresh began is dropped. */
   refreshSeq: number;
   /** What was read from the open site: the files once per tab and origin, then the facts. */
@@ -180,6 +183,7 @@ export async function startPanel(deps: PanelDeps): Promise<PanelController> {
     persisted,
     choices: [],
     refreshSeq: 0,
+    ledger: new DefinitionLedger(),
   };
   const ctx: PanelController = {
     deps,

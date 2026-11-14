@@ -9,6 +9,10 @@ import type { ToolInfo } from './types';
 /** A tool marked for developers: the model is not offered it; the user still sees and may run it. */
 export const forDevelopers = (tool: ToolInfo): boolean => tool.annotations?.debugging === true;
 
+/** The tools of a card list that the model is offered: not the ones marked for developers. */
+export const forModel = (tools: readonly ToolInfo[]): ToolInfo[] =>
+  tools.filter((tool) => !forDevelopers(tool));
+
 export interface OfferOptions {
   readonly ledger?: DefinitionLedger | undefined;
   /** The run was started by the user by hand: developer tools stay in. */

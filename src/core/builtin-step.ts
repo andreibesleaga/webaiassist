@@ -8,7 +8,7 @@
 import { failureText, mergeTools, QUERY_TOOL, STOP_NOTE } from './builtin-tools';
 import type { GraphQuery, QueryOutcome } from './ports/graph-query';
 import { callKey } from './repeat';
-import type { AgentDeps, Call, LoopState, RunScope } from './tool-step';
+import type { AgentDeps, Call, LoopState, RunScope, ToolDeps } from './tool-step';
 import type { ToolArgs, ToolInfo } from './types';
 import { wrapUntrusted } from './untrusted';
 
@@ -56,7 +56,7 @@ function modelText(state: LoopState, outcome: QueryOutcome): string {
 }
 
 export async function runBuiltin(
-  deps: AgentDeps,
+  deps: ToolDeps,
   scope: RunScope,
   state: LoopState,
   call: Call,
@@ -71,7 +71,7 @@ export async function runBuiltin(
   await deps.memory.recordToolResult(scope.origin, name, outcome.ok, deps.clock.nowIso());
   deps.ui.show({ kind: 'tool-result', name, ok: outcome.ok, text: outcome.text });
   state.made.set(callKey(name, call.args), { name, text });
-  const compact = deps.model.capabilities().compactPrompt === true;
+  const compact = deps.model?.capabilities().compactPrompt === true;
   const cap = compact ? COMPACT_RESULT_CAP : RESULT_CAP;
   state.messages.push({ role: 'tool', content: wrapUntrusted(name, text, cap) });
   // True when rows came back: only then does the loop add its "answer now" line.

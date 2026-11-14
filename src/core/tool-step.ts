@@ -34,6 +34,9 @@ export interface AgentDeps {
   readonly builtin?: GraphQuery;
 }
 
+/** What one tool step needs: the loop's deps, and no model for a run the user started by hand. */
+export type ToolDeps = Omit<AgentDeps, 'model'> & { readonly model?: AgentDeps['model'] };
+
 /** What a tool step needs to know about the run. */
 export interface RunScope {
   readonly tabId: number;
@@ -75,7 +78,7 @@ export type Call = { readonly tool: ToolInfo; readonly args: ToolArgs };
 /** The tab's tools the model may use (tool-offer.ts), with their review, or undefined (and
  *  `state.movedTo` set) when the tab left the site. */
 export async function listOnSite(
-  deps: AgentDeps,
+  deps: ToolDeps,
   scope: RunScope,
   state: Pick<LoopState, 'movedTo'>,
 ): Promise<ToolListing | undefined> {
@@ -91,7 +94,7 @@ export async function listOnSite(
 }
 
 /** Lists the tools again; false (and the call is refused) when the tool or the site changed. */
-async function stillSame(deps: AgentDeps, scope: RunScope, state: LoopState, call: Call) {
+async function stillSame(deps: ToolDeps, scope: RunScope, state: LoopState, call: Call) {
   const fresh = await listOnSite(deps, scope, state);
   if (!fresh) return false;
   const name = call.tool.name;
@@ -110,7 +113,7 @@ async function stillSame(deps: AgentDeps, scope: RunScope, state: LoopState, cal
 }
 
 /** The site question, asked when a tool is first about to be used. */
-async function siteOpen(deps: AgentDeps, state: LoopState, call: Call): Promise<boolean> {
+async function siteOpen(deps: ToolDeps, state: LoopState, call: Call): Promise<boolean> {
   if (!deps.siteGate || (await deps.siteGate())) return true;
   const text = `The user did not allow the tools of this site. "${quoteName(call.tool.name)}" was not run.`;
   state.messages.push({ role: 'tool', content: text });
@@ -118,7 +121,7 @@ async function siteOpen(deps: AgentDeps, state: LoopState, call: Call): Promise<
 }
 
 /** The confirmation gate; a tool denied once in this run is refused without asking. */
-async function allowed(deps: AgentDeps, scope: RunScope, state: LoopState, call: Call) {
+async function allowed(deps: ToolDeps, scope: RunScope, state: LoopState, call: Call) {
   const name = call.tool.name;
   const ask = scope.confirmEveryCall === true || mustAsk(call.tool);
   if (!ask) return true;
@@ -134,7 +137,7 @@ async function allowed(deps: AgentDeps, scope: RunScope, state: LoopState, call:
   return false;
 }
 
-async function safeCall(deps: AgentDeps, scope: RunScope, call: Call): Promise<ToolCallResult> {
+async function safeCall(deps: ToolDeps, scope: RunScope, call: Call): Promise<ToolCallResult> {
   const target = { tabId: scope.tabId, origin: scope.origin };
   try {
     return await deps.bridge.call(target, call.tool.name, call.args, scope.signal);
@@ -148,7 +151,7 @@ async function safeCall(deps: AgentDeps, scope: RunScope, call: Call): Promise<T
 
 /** Runs one call through the gates; true when it ran and its result is now in the chat. */
 export async function runTool(
-  deps: AgentDeps,
+  deps: ToolDeps,
   scope: RunScope,
   state: LoopState,
   call: Call,
