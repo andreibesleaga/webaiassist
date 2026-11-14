@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // One tool call of the agent loop: check the page is still on the run's site and the tool
 // is unchanged, ask through the confirmation gate, check again, call, record, fence.
-import { needsConfirmation, sameTool } from './gate';
+import { mustAsk, sameTool } from './gate';
 import type { HistorySpan } from './history';
 import type { ArgsValidator } from './ports/args-validator';
 import type { ChatUI } from './ports/chat-ui';
@@ -10,7 +10,9 @@ import type { Memory } from './ports/memory';
 import type { ModelRuntime } from './ports/model-runtime';
 import type { ToolBridge, ToolCallResult, ToolListing } from './ports/tool-bridge';
 import { callKey, type MadeCall } from './repeat';
-import { listableTool, quoteName } from './sanitize';
+import { quoteName } from './sanitize';
+import { offeredTools } from './tool-offer';
+import type { DefinitionLedger } from './tool-review';
 import type { CancelSignal, ChatMessage, ToolArgs, ToolInfo } from './types';
 import { wrapUntrusted } from './untrusted';
 
@@ -24,6 +26,8 @@ export interface AgentDeps {
   /** Asked before each tool call, ahead of the question about that call: false when the user
    *  did not allow the tools of this site (site-consent.ts). Absent: the site is allowed. */
   readonly siteGate?: () => Promise<boolean>;
+  /** Remembers each tool's first definition on a site, to flag a later change (tool-review.ts). */
+  readonly ledger?: DefinitionLedger;
 }
 
 /** What a tool step needs to know about the run. */
@@ -33,6 +37,8 @@ export interface RunScope {
   readonly origin: string;
   readonly signal?: CancelSignal;
   readonly confirmEveryCall?: boolean;
+  /** The user started this run by hand (panel-manual-run.ts): tools for developers stay in. */
+  readonly manual?: boolean;
 }
 
 export interface LoopState {
@@ -60,7 +66,7 @@ export interface LoopState {
 
 export type Call = { readonly tool: ToolInfo; readonly args: ToolArgs };
 
-/** The tab's tools the model may use (sanitize.ts, listableTool), or undefined (and
+/** The tab's tools the model may use (tool-offer.ts), with their review, or undefined (and
  *  `state.movedTo` set) when the tab left the site. */
 export async function listOnSite(
   deps: AgentDeps,
@@ -69,7 +75,9 @@ export async function listOnSite(
 ): Promise<ToolListing | undefined> {
   const listing = await deps.bridge.list(scope.tabId);
   if (listing.origin === undefined || listing.origin === scope.origin) {
-    return { ...listing, tools: listing.tools.filter(listableTool) };
+    const origin = listing.origin ?? scope.origin;
+    const options = { ledger: deps.ledger, manual: scope.manual };
+    return { ...listing, tools: offeredTools(listing.tools, origin, options) };
   }
   state.movedTo = listing.origin;
   return undefined;
@@ -105,7 +113,7 @@ async function siteOpen(deps: AgentDeps, state: LoopState, call: Call): Promise<
 /** The confirmation gate; a tool denied once in this run is refused without asking. */
 async function allowed(deps: AgentDeps, scope: RunScope, state: LoopState, call: Call) {
   const name = call.tool.name;
-  const ask = scope.confirmEveryCall === true || needsConfirmation(call.tool);
+  const ask = scope.confirmEveryCall === true || mustAsk(call.tool);
   if (!ask) return true;
   const again = state.denied.has(name);
   if (!again && (await deps.ui.confirmToolCall({ ...call, origin: scope.origin }))) return true;
