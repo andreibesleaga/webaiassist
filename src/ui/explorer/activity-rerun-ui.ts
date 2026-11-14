@@ -29,14 +29,20 @@ function resultText(name: string, result: RerunResult): string {
 }
 
 /** The button for `call`, or undefined where a re-run cannot work. */
+export interface RerunPlace {
+  readonly doc: Document;
+  readonly deps: ActivityDeps;
+  /** Where the question is shown, and where the result is written. */
+  readonly askHost: HTMLElement;
+  readonly out: HTMLElement;
+}
+
 export function rerunButton(
-  doc: Document,
-  deps: ActivityDeps,
-  askHost: HTMLElement,
-  out: HTMLElement,
+  place: RerunPlace,
   record: QuestionRecord,
   call: ToolCall,
 ): HTMLButtonElement | undefined {
+  const { doc, deps, askHost, out } = place;
   const { target, bridge } = deps;
   if (!target || !bridge || call.builtin || call.args === undefined) return undefined;
   if (record.origin !== target.origin) return undefined;

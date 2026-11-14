@@ -78,7 +78,11 @@ function toolsCell(parts: Parts, record: QuestionRecord): HTMLElement {
   const list = element(parts.doc, 'ul');
   for (const call of record.tools) {
     const item = toolItem(parts.doc, call);
-    const button = rerunButton(parts.doc, parts.deps, parts.ask, parts.rerunResult, record, call);
+    const button = rerunButton(
+      { doc: parts.doc, deps: parts.deps, askHost: parts.ask, out: parts.rerunResult },
+      record,
+      call,
+    );
     if (button) item.append(' ', button);
     list.append(item);
   }

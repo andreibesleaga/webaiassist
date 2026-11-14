@@ -8,7 +8,7 @@
 // The names in BUILTIN_TOOLS are marked "built-in" in the log.
 import { CONTENT_LIMIT } from './activity-cap';
 import { redactArgs } from './export';
-import { estimateTokens } from './history';
+import { contextUse, utf8Length } from './activity-context';
 import type {
   ContextUse,
   Decision,
@@ -19,9 +19,7 @@ import type {
   ToolCall,
 } from './ports/activity-log';
 import type { ModelUsage } from './ports/model-runtime';
-import { SITE_BACKGROUND } from './tool-rules';
 import type { ChatMessage, ToolArgs } from './types';
-import { PAGE_TEXT_TOOL } from './untrusted';
 
 /** Tools that WebAIAssist provides itself. The query flow's tool is listed ahead of its arrival. */
 export const BUILTIN_TOOLS: readonly string[] = ['webaiassist_query_graph'];
@@ -29,8 +27,6 @@ export const BUILTIN_TOOLS: readonly string[] = ['webaiassist_query_graph'];
 const ERROR_LIMIT = 300;
 const MIN_SECRET_LENGTH = 8;
 const LOCAL_PLACES: readonly PlaceKind[] = ['gpu', 'cpu', 'chrome', 'own-server'];
-/** Where the tool list starts in the system message (prompt.ts and compact-prompt.ts). */
-const TOOL_LIST_START = /\n(?:Tools on this page|No tools are available|Tools, as name)/;
 
 export interface TraceMeta {
   readonly origin: string;
@@ -63,16 +59,6 @@ const OUTCOMES: Record<QuestionEnd['status'], Outcome> = {
   'step-cap': 'step-limit',
   failed: 'error',
 };
-
-/** Size in UTF-8 bytes. */
-export function utf8Length(text: string): number {
-  let bytes = 0;
-  for (const char of text) {
-    const code = char.codePointAt(0) ?? 0;
-    bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
-  }
-  return bytes;
-}
 
 export interface CallTrace {
   /** One streamed token arrived. */
@@ -114,7 +100,7 @@ export class QuestionTrace {
     let firstTokenMs: number | undefined;
     let usage: ModelUsage = {};
     const finish = (reply: string): void => {
-      this.calls.push(this.modelCall(messages, reply, usage, firstTokenMs, began));
+      this.calls.push(this.modelCall({ messages, reply, usage, firstTokenMs, began }));
     };
     return {
       token: () => {
@@ -128,13 +114,14 @@ export class QuestionTrace {
     };
   }
 
-  private modelCall(
-    messages: readonly ChatMessage[],
-    reply: string,
-    usage: ModelUsage,
-    firstTokenMs: number | undefined,
-    began: number,
-  ): ModelCall {
+  private modelCall(done: {
+    messages: readonly ChatMessage[];
+    reply: string;
+    usage: ModelUsage;
+    firstTokenMs: number | undefined;
+    began: number;
+  }): ModelCall {
+    const { messages, reply, usage, firstTokenMs, began } = done;
     const context = contextUse(messages, reply);
     const estimatedPrompt = context.instructions + context.tools + context.site + context.chat;
     const estimated = usage.promptTokens === undefined || usage.completionTokens === undefined;
@@ -301,30 +288,4 @@ export class QuestionTrace {
   private cleanValue(value: unknown): unknown {
     return JSON.parse(this.clean(JSON.stringify(value ?? null))) as unknown;
   }
-}
-
-/** Estimated tokens of one request by part. The system message is split at the tool list. */
-export function contextUse(messages: readonly ChatMessage[], reply: string): ContextUse {
-  let instructions = 0;
-  let tools = 0;
-  let site = 0;
-  let chat = 0;
-  for (const message of messages) {
-    if (message.role === 'system') {
-      const at = message.content.search(TOOL_LIST_START);
-      const rest = at < 0 ? '' : message.content.slice(at);
-      instructions += estimateTokens(at < 0 ? message.content : message.content.slice(0, at));
-      tools += rest === '' ? 0 : estimateTokens(rest);
-    } else if (message.role === 'tool' && isSiteText(message.content)) {
-      site += estimateTokens(message.content);
-    } else {
-      chat += estimateTokens(message.content);
-    }
-  }
-  return { instructions, tools, site, chat, reply: estimateTokens(reply) };
-}
-
-/** The site files and the page text the user asked to read, as the loop gives them. */
-function isSiteText(content: string): boolean {
-  return content.startsWith(SITE_BACKGROUND) || content.includes(`tool="${PAGE_TEXT_TOOL}"`);
 }

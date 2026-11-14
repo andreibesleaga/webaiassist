@@ -59,14 +59,14 @@ Scenarios whose wording changed when they stopped being pending:
 
 | Tag | Scenarios |
 |---|---|
-| @smoke | 128 |
-| @unit | 169 |
+| @smoke | 130 |
+| @unit | 181 |
 | @gpu | 2 |
 | @cpu | 4 |
 | @nano | 1 |
 | @manual | 9 |
-| all | 311 |
-| run by `npm run test:bdd` now | 128 |
+| all | 325 |
+| run by `npm run test:bdd` now | 130 |
 
 ### Every scenario
 
@@ -374,6 +374,20 @@ Scenarios whose wording changed when they stopped being pending:
 | F26.4 | A chat endpoint, on this computer or remote | An endpoint on this computer never shows the question | @unit | `test/ui/panel-remote-consent.test.ts` | unit test |
 | F26.5 | A chat endpoint, on this computer or remote | The endpoint's token counts and price are read, streamed or not | @unit | `test/adapters/endpoint-usage.test.ts` | unit test |
 | F26.6 | A chat endpoint, on this computer or remote | A service that echoes the API key in an error cannot show it | @unit | `test/security/endpoint-key-leaks.test.ts`, `test/adapters/endpoint-usage.test.ts` | unit test |
+| F27.1 | Activity log | A question adds an entry, also when it stops or fails | @unit | `test/ui/panel-activity.test.ts`, `test/core/activity-trace.test.ts` | unit test |
+| F27.2 | Activity log | Without "Include content" no question text, argument or result is kept | @unit | `test/core/activity-trace.test.ts`, `test/security/activity-key-leaks.test.ts` | unit test |
+| F27.3 | Activity log | The API key is never in the log, with or without "Include content" | @unit | `test/security/activity-key-leaks.test.ts` | unit test |
+| F27.4 | Activity log | The built-in graph tool is logged as a built-in call with the query as its argument | @unit | `test/core/activity-builtin-loop.test.ts` | unit test |
+| F27.5 | Activity log | The log is capped at 8 MiB and the oldest entries go first | @unit | `test/core/activity-cap.test.ts`, `test/adapters/indexeddb-activity.test.ts` | unit test |
+| F27.6 | Activity log | The Activity view shows totals and filters by site, model and day | @unit | `test/ui/explorer-activity-tab.test.ts`, `test/core/activity-summary.test.ts` | unit test |
+| F27.7 | Activity log | Export JSON follows the published schema and Export CSV guards formulas | @unit | `test/ui/explorer-activity-tab.test.ts`, `test/core/activity-export.test.ts` | unit test |
+| F27.8 | Activity log | Clear asks inside the page and never uses the browser's confirm | @unit | `test/ui/explorer-activity-tab.test.ts` | unit test |
+| F27.9 | Activity log | A past tool call runs again only after the usual question | @unit | `test/ui/explorer-activity-tab.test.ts`, `test/core/activity-rerun.test.ts` | unit test |
+| F27.10 | Activity log | Text from a page or a service stays text in the Activity view | @unit | `test/ui/explorer-activity-tab.test.ts` | unit test |
+| F27.11 | Activity log | Forget this site and Forget all sites remove the entries | @unit | `test/adapters/forget-activity.test.ts` | unit test |
+| F27.12 | Activity log | The Activity log button is in the More area and opens the Activity address | @unit | `test/ui/panel-activity-button.test.ts`, `test/ui/explorer-activity-url.test.ts` | unit test |
+| F27.13 | Activity log | A question adds an entry that the Activity view lists | @smoke | `features/27-activity-log.feature` | npm run test:bdd |
+| F27.14 | Activity log | The Activity view opens on a page that is not a node, with only its own tab | @smoke | `features/27-activity-log.feature` | npm run test:bdd |
 | F30.1 | Node card, first-run help screens and the developer report | The node card is headed with the node's own spec version | @unit | `test/ui/node-card.test.ts` | unit test |
 | F30.2 | Node card, first-run help screens and the developer report | Start your own node shows the command as text to copy | @unit | `test/ui/node-card.test.ts` | unit test |
 | F30.3 | Node card, first-run help screens and the developer report | Compose is offered as a starter only when the page has the compose tool | @unit | `test/ui/node-card.test.ts` | unit test |

@@ -58,6 +58,13 @@ A model you choose yourself is kept. Details are under [Other runtimes](#other-r
   access to a site until you allow that site.
 - What a tool does is the page's code, which the extension cannot check.
 
+## Activity log
+
+The panel keeps a log of what you asked, with the model, tokens, price (when the service reports one), times and
+the tool calls, in this browser only. Open it from **Activity log** in the panel's More area: totals per day, filters
+by site, model and day, Export JSON and CSV, and Clear. The question, tool arguments and results are not kept unless
+you switch on **Include content**. See [docs/PRIVACY.md](docs/PRIVACY.md), "The activity log".
+
 ## What it reads from a site
 
 For a site you allowed, the panel reads a fixed list of public files with a plain GET from the

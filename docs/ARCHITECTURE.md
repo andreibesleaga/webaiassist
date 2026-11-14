@@ -403,6 +403,22 @@ webaiassist") before the list is built, so a call by name can only meet the buil
 section; the card marks the removed tools. Its results are node-author text and are fenced as untrusted like any tool result.
 Threats and controls: [THREAT-MODEL.md](THREAT-MODEL.md), "Query and semantic tools".
 
+## Activity log
+
+A port `ActivityLog` (`src/core/ports/activity-log.ts`) with an IndexedDB adapter (`src/adapters/indexeddb-activity.ts`,
+database `webaiassist-activity`, stores `questions` and `settings`). The side panel watches a question without a change
+in the agent loop: `traceModel` wraps the `ModelRuntime` (first word, usage, price, window use) and `traceUi` wraps
+the `ChatUI` (the confirmation and the loop's tool events) in `src/core/activity-wrap.ts`; a `QuestionTrace`
+(`activity-trace.ts`) builds one record, and `src/ui/panel-activity.ts` writes it when the question ends, also after a
+failure or Stop. The built-in query tool needs no hook of its own: `runBuiltin` already shows its call and result, so the
+wrapper records it as a built-in call (`test/core/activity-builtin-loop.test.ts`).
+
+The Activity tab (`src/ui/explorer/activity-tab.ts`, with `activity-view.ts`, `activity-ask.ts` and
+`activity-rerun-ui.ts`) is one more entry of the tab registry. `explorer.html?view=activity` starts the page with this
+tab only, so it works when no node is open; the panel's **Activity log** button (More area) opens that address. Totals,
+filters, export and re-run are pure code in `src/core/activity-summary.ts`, `activity-export.ts` (schema in
+`activity-schema.ts`) and `activity-rerun.ts`. Threats and controls: [THREAT-MODEL.md](THREAT-MODEL.md), "Activity log".
+
 ## Look and feel
 
 All colours, sizes and type are design tokens at the top of `static/ui.css` (light in `:root`,

@@ -137,10 +137,16 @@ test('C16 no page tool named like webaiassist_query_graph reaches the model, and
   await page.close();
 });
 
-test.fixme('C09 a slow call and its end appear in the activity log (P7c)', async () => {
+test('C09 a slow call and its end appear in the activity log', async () => {
   const { page, panel } = await open('c09');
   await startScripted(panel);
   await askPanel(panel, '/tool c09_two_seconds {}');
-  await expect(panel.getByRole('log', { name: /activity/i })).toContainText('c09_two_seconds');
+  await panel.click('#more-toggle');
+  const opened = session.context.waitForEvent('page');
+  await panel.click('#open-activity');
+  const explorer = await opened;
+  await explorer.waitForLoadState('domcontentloaded');
+  await expect(explorer.getByRole('log', { name: /activity/i })).toContainText('c09_two_seconds');
+  await explorer.close();
   await page.close();
 });

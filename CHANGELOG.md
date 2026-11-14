@@ -105,6 +105,15 @@ First release. The date is set when the tag is made (docs/ENGINEERING.md, "Relea
   message; the graph must match the SHA-256 digest in the linkset or it is not drawn; other nodes are read only
   after you tick them and press a button (https, public name, three fixed paths, no redirect, 2 MiB). No new
   permission and no `web_accessible_resources`.
+- **Activity log**: one entry per question, kept only in this browser (IndexedDB, at most 8 MiB):
+  site, model, where it ran, tokens (marked "estimated" when the runtime gave no count), price when
+  the service reports one, times, the tool calls with your answer to each, and context numbers. The
+  question, the arguments and the results are kept only with the "Include content" switch (off at
+  the start). The explorer page gains an **Activity** tab (totals per day and in all, filters by site,
+  model and day, Export JSON, Export CSV, Clear with a question inside the page, and Run again of a past
+  tool call through the usual question); a button **Activity log** in the panel's More area opens it on
+  any page, with no node needed. The calls of the built-in graph tool are logged too. Forget this site
+  and Forget all sites remove the entries.
 - **Query and semantic tools**: the explorer tab gains **Query** (a text box, Run, Stop, a result table
   built as text, ten example questions with "Put in editor"), **Vocabulary** (classes and properties from the
   node's vocabulary file, in a store of its own) and **Page data** (the open page's JSON-LD as text). The

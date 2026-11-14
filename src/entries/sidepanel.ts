@@ -135,6 +135,20 @@ function computerEnv(gpu: GpuProbe): PanelDeps['env'] {
   };
 }
 
+function openGraph(tabId: number, origin: string): void {
+  void chrome.tabs.create({
+    url: chrome.runtime.getURL(`explorer.html?${explorerQuery({ tabId, origin })}`),
+  });
+}
+
+/** The Activity view of the explorer page, for the open tab and site when the panel has them. */
+function openActivity(tabId?: number, origin?: string): void {
+  const target = tabId === undefined || origin === undefined ? undefined : { tabId, origin };
+  void chrome.tabs.create({
+    url: chrome.runtime.getURL(`explorer.html?${activityQuery(target)}`),
+  });
+}
+
 async function buildDeps(bridge: MessagingToolBridge): Promise<PanelDeps> {
   const local = chrome.storage.local;
   return {
@@ -166,16 +180,8 @@ async function buildDeps(bridge: MessagingToolBridge): Promise<PanelDeps> {
     version: chrome.runtime.getManifest().version,
     download,
     openOptions: () => void chrome.runtime.openOptionsPage(),
-    openGraph: (tabId, origin) =>
-      void chrome.tabs.create({
-        url: chrome.runtime.getURL(`explorer.html?${explorerQuery({ tabId, origin })}`),
-      }),
-    openActivity: (tabId, origin) =>
-      void chrome.tabs.create({
-        url: chrome.runtime.getURL(
-          `explorer.html?${activityQuery(tabId === undefined || origin === undefined ? undefined : { tabId, origin })}`,
-        ),
-      }),
+    openGraph,
+    openActivity,
     graphQuery: panelGraphQuery,
     builtInState: () =>
       builtInState((globalThis as { LanguageModel?: AvailabilityLike }).LanguageModel),
