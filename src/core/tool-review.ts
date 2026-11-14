@@ -166,7 +166,7 @@ function namedOtherTool(tool: ToolInfo, peers: readonly ToolInfo[]): string | un
   const names = new Set(peers.map((peer) => peer.name));
   for (const text of textsOf(tool)) {
     for (const found of text.matchAll(CALL_WORDS)) {
-      const name = found[1] ?? '';
+      const name = (found[1] ?? '').replace(/[.-]+$/, '');
       if (name !== tool.name && names.has(name)) return name;
     }
   }
