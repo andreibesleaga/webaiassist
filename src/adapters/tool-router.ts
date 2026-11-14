@@ -9,6 +9,7 @@ import { accessProblem, accessText, type AccessProblem } from './page-access';
 import type {
   ToolsCallRequest,
   ToolsCallResult,
+  ToolsCancel,
   ToolsListRequest,
   ToolsListResult,
 } from '../protocol/messages';
@@ -19,13 +20,13 @@ export interface TabDeps {
   inject(tabId: number): Promise<void>;
 }
 
-type Request = ToolsListRequest | ToolsCallRequest;
+type Request = ToolsListRequest | ToolsCallRequest | ToolsCancel;
 type Result = ToolsListResult | ToolsCallResult;
 
 const UNUSABLE = 'The page gave an answer WebAIAssist cannot use.';
 
 function failure(request: Request, text: string, access?: AccessProblem): Result {
-  if (request.type === 'tools/call') {
+  if (request.type !== 'tools/list') {
     return { type: 'tools/call-result', id: request.id, ok: false, text };
   }
   const result: ToolsListResult = {
@@ -42,6 +43,7 @@ function failure(request: Request, text: string, access?: AccessProblem): Result
  *  run's origin, which the isolated script checks against the page's own. */
 function forTab(request: Request): object {
   if (request.type === 'tools/list') return { type: 'tools/list', id: request.id };
+  if (request.type === 'tools/cancel') return { type: 'tools/cancel', id: request.id };
   const { id, origin, name, args } = request;
   return { type: 'tools/call', id, ...(origin === undefined ? {} : { origin }), name, args };
 }
@@ -78,8 +80,18 @@ async function ask(request: Request, tabId: number, deps: TabDeps): Promise<Resu
   }
 }
 
+/** Stop: sent to the tab only if its page scripts are there; nobody listening means nothing runs. */
+async function cancel(request: ToolsCancel, tabId: number, deps: TabDeps): Promise<Result> {
+  try {
+    return checkReply(request, await deps.sendToTab(tabId, forTab(request)));
+  } catch {
+    return { type: 'tools/call-result', id: request.id, ok: true, text: '' };
+  }
+}
+
 export async function routeToolRequest(request: Request, deps: TabDeps): Promise<Result> {
   if (typeof request.tabId !== 'number') return failure(request, 'No tab was given.');
+  if (request.type === 'tools/cancel') return cancel(request, request.tabId, deps);
   // A call is bound to the site its run started on; the isolated script checks it.
   if (request.type === 'tools/call' && request.origin === undefined) {
     return failure(request, 'Tool error: no site was given for the call.');
