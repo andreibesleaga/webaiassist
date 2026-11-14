@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The built-in graph tool inside the agent loop (builtin-tools.ts says what it is). The loop's own
 // files call the two functions here: `listedTools` when the tools are listed, and `runBuiltin` for a call
-// of the built-in tool. A call is not a page tool: it skips the page bridge, the "tool changed" check
-// and the question (it reads files the node published and the tab already read, writes nothing, sends
-// nothing); it is still shown, recorded and fenced as untrusted data like any tool result.
+// of the built-in tool. A call is not a page tool: it skips the page bridge and the "tool changed" check
+// (it reads files the node published and the tab already read, writes nothing, sends nothing). The
+// site question comes first, then the per-call question only when the user chose "ask for every call"
+// (tool-step.ts); the result is shown, recorded and fenced as untrusted data like any tool result.
 import { failureText, mergeTools, QUERY_TOOL, STOP_NOTE } from './builtin-tools';
 import type { GraphQuery, QueryOutcome } from './ports/graph-query';
 import { callKey } from './repeat';

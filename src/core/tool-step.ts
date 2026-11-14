@@ -155,7 +155,9 @@ export async function runTool(
 ): Promise<boolean> {
   if (call.tool.builtin === true) {
     // The built-in tool reads the site's graph, so the site question comes first for it too.
+    // It is read-only: the per-call question comes only in "ask for every call".
     if (!(await siteOpen(deps, state, call))) return false;
+    if (!(await allowed(deps, scope, state, call))) return false;
     return runBuiltin(deps, scope, state, call);
   }
   // Checked before the question and again after it: the page may change the tool, or the

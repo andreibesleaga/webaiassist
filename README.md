@@ -81,7 +81,7 @@ The same tab has **Query**, **Vocabulary** and **Page data**. Query is a text bo
 questions of the AgenticSystemCore vocabulary; it runs in your browser with Oxigraph (WebAssembly, in the package)
 and sends nothing. An update or a `SERVICE` clause is refused. On a node, the model has one built-in tool,
 `webaiassist_query_graph`, for counts, lists and links that the page's tools cannot give; the same engine
-answers it, and no page tool can take its name.
+answers it, and no page tool can take its name. In the mode "ask for every call" it asks before each call, like a page tool; in the other modes it runs without a per-call question.
 
 A site that says it wants no AI input (`Content-Signal: ai-input=no` in `robots.txt`) gets no
 text sent to the model and no **Read this page**. The results of the site's own tools still go
