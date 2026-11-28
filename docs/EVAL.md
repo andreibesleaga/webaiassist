@@ -7,6 +7,7 @@
 > - Llama 3.2 3B picked the right tool most often (live node: 8 of 10 on the NVIDIA card, 7 on the AMD one). Gemma 4 E2B answers but takes about 1 to 2.5 minutes; it stays marked slow. Chrome's built-in model, 15 Nov: a tool on 10 of 10 questions, the right one on 8.
 > - Processor, after the tool-use change: Qwen3 1.7B was right on 5 of 5 prompts. Each run is five prompts, so the numbers show a direction, not a rate.
 > - Real Chrome 157, 15 Nov 2026: the conformance page ran 16 of 16 cases as expected, and the panel listed the tools on 17 of Google's 18 demo pages.
+> - Real Chrome 158, 28 Nov 2026, version 0.1.2: the conformance page ran 17 of 17 cases as expected, the panel passed all 17 cases step by step, and all 18 of Google's demo pages registered tools (the panel listed them on 17).
 
 ## Which path did best
 
@@ -454,6 +455,13 @@ Real-Chrome run, 19 Nov 2026, version 0.1.1, Chrome 157.0.8103.79 on Windows
 (`docs/eval/EVAL-CONFORMANCE-2026-11-19-157.0.8103.79.json`): in the browser alone 16 of 16 cases as
 expected, none failed, none unsupported; with the extension 16 of 16 cases, every step as expected.
 The demo pages were not run again.
+
+Real-Chrome run, 28 Nov 2026, version 0.1.2, Chrome 158.0.8127.88 on Windows
+(`docs/eval/EVAL-CONFORMANCE-2026-11-28-158.0.8127.88.json`): in the browser alone 17 of 17 cases as
+expected (c01 to c17; c17 is a tool registered by a script of another origin), none failed, none
+unsupported; with the extension 17 of 17 cases, every step as expected; Google's 18 demo pages: all 18
+register tools, and the panel lists every tool on 17 (on `page-agent` it lists none, because that page's
+tools are in a frame of another origin).
 
 Chrome's built-in model, the same day and browser, version 0.1.1, each question in a new chat
 (`npm run eval:nano`, `docs/eval/EVAL-NANO-2026-11-19-157.0.8103.79.json`, on battery power): start

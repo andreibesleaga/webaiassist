@@ -136,6 +136,24 @@ test('C16 no page tool named like webaiassist_query_graph reaches the model, and
   await page.close();
 });
 
+test("C17 a tool registered by a script of another origin is marked, named in the question and asked about; the page's own tool is not", async () => {
+  const { page, panel } = await open('c17');
+  await panel.click('#tools-toggle');
+  const row = (name: string) => panel.locator(`#tools-rows li[data-tool="${name}"]`);
+  await expect(row('c17_from_other_script')).toContainText('check');
+  await expect(row('c17_from_other_script')).toContainText('A script from another site (');
+  await expect(row('c17_from_page')).not.toContainText('check');
+  // The panel's own line about scripts from other sites names the second host and asks nothing.
+  await expect(panel.locator('#tools-scripts')).toContainText('127.0.0.2');
+  await useConfirmMode(panel, 'per-site');
+  await startScripted(panel);
+  const own = await askPanel(panel, '/tool c17_from_page {}');
+  expect(own.questions).not.toContain('Run the tool c17_from_page?');
+  const other = await askPanel(panel, '/tool c17_from_other_script {}');
+  expect(other.questions).toContain('Run the tool c17_from_other_script?');
+  await page.close();
+});
+
 test('C09 a slow call and its end appear in the activity log', async () => {
   const { page, panel } = await open('c09');
   await startScripted(panel);

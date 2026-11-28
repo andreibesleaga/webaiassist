@@ -48,11 +48,11 @@ and test pages that stand for a node, so they show the interface, not a real mod
 
 | Part                            | Version                                                                                                                                                                                                                        |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| This extension                  | 0.1.1 (19 Nov 2026): one engine, llama.cpp, for every model in the browser. 0.1.0 was the first release (16 Nov 2026)                                                                                                          |
+| This extension                  | 0.1.2: the tool list names other sites' scripts and marks a tool such a script added. 0.1.1 (19 Nov 2026): one engine, llama.cpp, for every model in the browser. 0.1.0 was the first release (16 Nov 2026)                    |
 | AgenticSystemCore specification | 1.1.0: the version the two public nodes (agenticsystemcore.com and patterns.agenticsystemcore.com) state on 14 Nov 2026                                                                                                        |
 | AgenticSystemCore engine        | 1.1.0: a node page offers ten WebMCP tools; the extension's test fixture is taken from that engine                                                                                                                             |
 | Chrome                          | Needs 126 or later; the models in the browser (graphics card and processor) need 137. Tried: Chrome 157.0.8103.52 on Windows (built-in model, 15 Nov 2026; hand test, 16 Nov 2026) and Chromium 156.0.8078.4 (automated tests) |
-| WebMCP draft                    | Draft Community Group Report of 13 Nov 2026, Web Machine Learning Community Group. A draft: not a W3C Standard                                                                                                                 |
+| WebMCP draft                    | Draft Community Group Report of 24 Nov 2026, Web Machine Learning Community Group. A draft: not a W3C Standard                                                                                                                 |
 
 "Works with" says the extension can read what a node publishes and call its tools. It does not say
 that any body or company has checked the extension, or that it meets a specification. A problem on a node? Use the
@@ -64,7 +64,7 @@ From the Chrome Web Store: [WebAIAssist](https://chromewebstore.google.com/detai
 
 Or load the release zip yourself:
 
-1. Download `webaiassist-0.1.1.zip` from the
+1. Download `webaiassist-0.1.2.zip` from the
    [releases page](https://github.com/andreibesleaga/webaiassist/releases) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Choose **Load unpacked** and pick the unzipped folder.
@@ -132,7 +132,9 @@ A model you choose yourself is kept. Details are under [Other runtimes](#other-r
   access to a site until you allow that site. The sites you allowed are kept as a list in
   `chrome.storage.local`, apart from Chrome's host access: saving a chat endpoint gives the extension
   access to that host for the chat only. The toolbar number, the automatic tool listing and the nine file
-  reads happen only on sites you allowed.
+  reads happen only on sites you allowed. On a site you allowed and gave access to, a small script of the
+  extension also runs on every load, even with the panel closed; it only notes which script registers each
+  tool and sends nothing ([docs/PRIVACY.md](docs/PRIVACY.md)).
 - What a tool does is the page's code, which the extension cannot check.
 
 ## Activity log
@@ -196,7 +198,7 @@ local model on that tab; it is not offered with a chat endpoint.
 - **Copy report** (More in the panel, for developers): a Markdown note about the open page's
   tools: name, title, read-only mark, schema and annotation problems, and a "Security review
   flags" section with one row per finding of the tool review ([docs/TOOL-REVIEW.md](docs/TOOL-REVIEW.md)). It
-  names the WebMCP draft date it was checked against (13 Nov 2026) and is informational, not a
+  names the WebMCP draft date it was checked against (24 Nov 2026) and is informational, not a
   score or a certification. Preview first, copy on the second click; tool names, titles and
   descriptions only, nothing sent anywhere.
 - **Downloaded models**: after the first successful download the panel asks Chrome once to keep
@@ -333,13 +335,14 @@ Other browsers: [docs/BROWSERS.md](docs/BROWSERS.md).
 
 ## Tool review and tool details
 
-Each tool of the open page is read against nine written rules ([docs/TOOL-REVIEW.md](docs/TOOL-REVIEW.md)). A
+Each tool of the open page is read against ten written rules ([docs/TOOL-REVIEW.md](docs/TOOL-REVIEW.md)). A
 tool with a finding is marked **check** with its reasons and is always asked about. Click a tool's name in the
 list to see everything the page said about it (title, full description, the four hints, its fields), and **Run…**
 to run it by hand: you are asked first, as for any call. A tool the page marks as having hard-to-undo
 consequences is asked about twice. A form tool tells you that the page waits for you to press Submit. A tool
 with the `debugging` hint is shown as **for developers** and the model is never offered it. The number on the
-toolbar icon counts the tools of a site you allowed. A tool whose definition has text that could pass for
+toolbar icon counts the tools of a site you allowed. On such a site a tool that a script from another site
+added is marked too, and the tool list names the other sites whose scripts the page runs. A tool whose definition has text that could pass for
 the assistant's own markers, or hidden characters, or a field schema over 8,000 characters, is listed with
 the reason "not offered to the model" and can still be run by hand; the whole tool list given to the model
 is capped at 24,000 characters, and tools beyond the cap are listed as not offered. A tool run by hand is
@@ -355,7 +358,7 @@ list of points addressed, not a compliance assessment. Status and sources: [docs
 
 | Area                           | Standard, draft or framework                                                                                                                          | Status                                                                                                   | What WebAIAssist does                                                                                                                                                                                  | Where to check                                                                                                                               |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| A page's tools                 | WebMCP, `document.modelContext`                                                                                                                       | Draft Community Group Report, 13 Nov 2026 (W3C Web Machine Learning Community Group); not a W3C Standard | Lists the tools the open page registers; calls one only on a site you allowed and after your answer; 16-case test page run in Chrome 157                                                               | [docs/WHAT-IS-WEBMCP.md](docs/WHAT-IS-WEBMCP.md), `conformance/`, [docs/EVAL.md](docs/EVAL.md)                                               |
+| A page's tools                 | WebMCP, `document.modelContext`                                                                                                                       | Draft Community Group Report, 24 Nov 2026 (W3C Web Machine Learning Community Group); not a W3C Standard | Lists the tools the open page registers; calls one only on a site you allowed and after your answer; 17-case test page run in Chrome 157 and 158                                                       | [docs/WHAT-IS-WEBMCP.md](docs/WHAT-IS-WEBMCP.md), `conformance/`, [docs/EVAL.md](docs/EVAL.md)                                               |
 | A site's wishes about AI       | `robots.txt` (RFC 9309) with a `Content-Signal` line; TDM Reservation Protocol                                                                        | RFC 9309 is a Proposed Standard; Content-Signal and TDMRep are conventions                               | Reads them; when a site says `ai-input=no`, its page text and files are not given to the model, and the panel says so                                                                                  | [docs/WHAT-THE-EXTENSION-READS.md](docs/WHAT-THE-EXTENSION-READS.md), `test/core/site-facts.test.ts`, `features/10-site-information.feature` |
 | A site's description of itself | Linkset (RFC 9264), Web Linking (RFC 8288), well-known URIs (RFC 8615), API catalog (RFC 9727), `security.txt` (RFC 9116), `llms.txt`, A2A agent card | RFCs: Proposed Standard, except RFC 9116 (Informational); `llms.txt` and the agent card are conventions  | Reads up to nine fixed public files of a site you allowed, shows what it found, and gives the model short facts from them, marked as data from the site                                                | [docs/STANDARDS.md](docs/STANDARDS.md), `src/core/site-files.ts`                                                                             |
 | Integrity of what is read      | Digest Fields (RFC 9530), SHA-256 through the Web Cryptography API                                                                                    | Proposed Standard; W3C Recommendation                                                                    | A node's graph files are used only when their bytes match the digest the node's link set declares                                                                                                      | `src/adapters/graph-fetch-shim.ts`, `test/smoke/explorer-safety.spec.ts`                                                                     |
@@ -363,7 +366,7 @@ list of points addressed, not a compliance assessment. Status and sources: [docs
 | Linked data                    | JSON-LD 1.1, RDF 1.1 N-Quads and Turtle, SPARQL 1.1 Query                                                                                             | W3C Recommendations                                                                                      | Draws a node's graph and runs read-only SELECT and ASK queries in the browser; an update is refused                                                                                                    | `src/query/`, `test/smoke/query.spec.ts`                                                                                                     |
 | Sustainability data of a site  | Internet-Draft `draft-besleaga-sustainability-wellknown-12`                                                                                           | Internet-Draft, Independent Submission stream (28 Oct 2026), by the same author                          | Reads `/.well-known/sustainability-data` when a site publishes it and shows it                                                                                                                         | [docs/STANDARDS.md](docs/STANDARDS.md)                                                                                                       |
 | Where the model runs           | WebGPU, WebAssembly, the Prompt API                                                                                                                   | W3C Candidate Recommendation Drafts; a Community Group draft                                             | Runs the model in the browser, or uses Chrome's own model, so the chat can stay on your computer                                                                                                       | "Where the model runs" above, [docs/EVAL.md](docs/EVAL.md)                                                                                   |
-| Security of AI applications    | OWASP Top 10 for LLM Applications 2025; OWASP Top 10 for Agentic Applications 2026                                                                    | Community lists                                                                                          | Nine written rules read every tool definition; page text is fenced as data; each call is checked and asked about; sizes and steps are bounded. The gaps are listed next to each item                   | [docs/TOOL-REVIEW.md](docs/TOOL-REVIEW.md), [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md)                                                     |
+| Security of AI applications    | OWASP Top 10 for LLM Applications 2025; OWASP Top 10 for Agentic Applications 2026                                                                    | Community lists                                                                                          | Ten written rules read every tool definition; page text is fenced as data; each call is checked and asked about; sizes and steps are bounded. The gaps are listed next to each item                    | [docs/TOOL-REVIEW.md](docs/TOOL-REVIEW.md), [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md)                                                     |
 | Transparency to people         | EU AI Act, Regulation (EU) 2024/1689, Article 50 (points addressed)                                                                                   | EU law                                                                                                   | The panel says answers come from an AI model; an exported chat is marked as AI-generated in a machine-readable block; who provides and who deploys is written down, with the uses that are not offered | [docs/GOVERNANCE.md](docs/GOVERNANCE.md), `test/core/export.test.ts`                                                                         |
 | Risk management                | NIST AI Risk Management Framework 1.0 and the Generative AI Profile (NIST AI 600-1) (points addressed)                                                | Voluntary frameworks                                                                                     | Purpose and limits stated; behaviour measured per model path; risks, controls, tests and residual risks listed; Stop, Forget and Clear for the person                                                  | [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), [docs/EVAL.md](docs/EVAL.md), [docs/SCENARIOS.md](docs/SCENARIOS.md)                           |
 | Browser store rules            | Chrome Web Store programme policies (Manifest V3)                                                                                                     | Store policy                                                                                             | Five permissions, no access to any site at install, no remote code (checked on every build), a privacy page that lists every host                                                                      | [docs/PRIVACY.md](docs/PRIVACY.md), `scripts/check-dist.mjs`                                                                                 |
@@ -540,7 +543,7 @@ release steps. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the design.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): parts of the extension, message flow,
   confirmation gate, permissions.
 - [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md): threats, controls and the tests that prove them.
-- [docs/TOOL-REVIEW.md](docs/TOOL-REVIEW.md): the nine rules of the tool review, the comparison with OWASP and its gaps.
+- [docs/TOOL-REVIEW.md](docs/TOOL-REVIEW.md): the ten rules of the tool review, the comparison with OWASP and its gaps.
 - [docs/PRIVACY.md](docs/PRIVACY.md): what leaves the computer and what is stored.
 - [docs/A11Y.md](docs/A11Y.md): accessibility checks and results.
 - [docs/SCENARIOS.md](docs/SCENARIOS.md): every scenario of `features/`, its tags, its test and

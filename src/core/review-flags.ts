@@ -14,11 +14,11 @@ export interface FlagRow {
   readonly detail: string;
 }
 
-export type ReviewFlags = (tools: readonly ToolInfo[]) => readonly FlagRow[];
+export type ReviewFlags = (tools: readonly ToolInfo[], origin?: string) => readonly FlagRow[];
 
-export const reviewFlags: ReviewFlags = (tools) =>
+export const reviewFlags: ReviewFlags = (tools, origin) =>
   tools.flatMap((tool) =>
-    reviewTool(tool, tools).map((flag) => ({
+    reviewTool(tool, tools, origin).map((flag) => ({
       tool: tool.name,
       flag: flag.id,
       detail: visible(flagReason(flag)),

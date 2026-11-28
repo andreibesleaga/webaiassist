@@ -15,6 +15,7 @@ export const FLAG_REASONS = {
   'read-only-contradicted':
     'Marked read-only, but its name or fields point to a change or a secret: {detail}.',
   oversized: 'The definition is unusually long.',
+  'other-script': 'A script from another site ({detail}) added this tool.',
   changed: 'The page changed this tool since this panel first saw it.',
 } as const;
 

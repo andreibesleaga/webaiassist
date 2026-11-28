@@ -52,6 +52,15 @@ export const SITE_EN = {
   toolsToggle: 'Tools ({count}): {reads} read, {changes} may change something',
   toolsHeading: 'Tools of this page',
   toolsNote: 'Names and descriptions are the page’s own words, not checked.',
+  scriptsOne:
+    'This page also runs scripts from 1 other site: {hosts}. Any of them can add or change a tool.',
+  scriptsMany:
+    'This page also runs scripts from {count} other sites: {hosts}. Any of them can add or change a tool.',
+  scriptsNoNamesOne:
+    'This page also runs scripts from 1 other site. Any of them can add or change a tool.',
+  scriptsNoNames:
+    'This page also runs scripts from {count} other sites. Any of them can add or change a tool.',
+  scriptsMore: '{hosts}, and {more} more',
   toolReads: 'reads',
   toolChanges: 'changes',
   toolUnmarked:

@@ -2,6 +2,7 @@
 
 > **In short**
 >
+> - Version 0.1.2 shows which other sites' scripts a page runs, and marks a tool that a script from another site added. No new permission; the model's prompt is unchanged. Not released yet.
 > - Version 0.1.1 moves the graphics-card models to the same engine as the processor models (llama.cpp, MIT) and removes WebLLM and four compiled model libraries whose repository states no licence. Released on 19 Nov 2026.
 > - Version 0.1.0 is the first release, of 16 Nov 2026; on the [Chrome Web Store](https://chromewebstore.google.com/detail/webaiassist/mekikidmpikblfalilhckiadncbjfppi) since 17 Nov 2026.
 > - It adds a side panel where a local AI model uses the page's WebMCP tools, through four model paths: graphics card, processor, Chrome's built-in model and a chat endpoint.
@@ -12,6 +13,63 @@
 All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
+
+## [0.1.2] - not yet released
+
+A page can load a script from another site, and that script can add or change a tool. This version makes
+that visible. It adds no permission: the manifest differs from 0.1.1 only in its version number.
+
+### Added
+
+- **A line in the tool list about scripts from other sites.** On every page the panel can read that runs
+  scripts from other sites, the tool list says so: "This page also runs scripts from 2 other sites: cdn.example,
+  stats.example. Any of them can add or change a tool." It names at most 16 sites and gives the full count of the other sites (when none can be named, it gives only the number).
+  The line asks nothing of you and does not change when you are asked: most pages load such scripts, and a
+  question on every page would teach people to click Allow.
+- **A mark for a tool that a script from another site added.** On a site you allowed through the Allow
+  button or "Add WebMCP to this site", a small script of the extension now runs before the page's own scripts
+  and notes which script registers each tool. A tool added by a script from another site is marked
+  "check" with the reason "A script from another site (cdn.example) added this tool.", shown in the list and
+  in the question, and is asked about every time. The mark appears from the page load after you allow the
+  site. A site you allowed only with the toolbar button has no such script.
+- **The question is decided when you are asked, not when the tool was listed.** A tool that carries a mark
+  at the moment of the call is asked about even if it was listed without one, and a tool whose registering
+  script changed between the list and the call is refused like any other changed tool.
+- **The Copy report lists the new mark** with the other marks.
+- **A case in the conformance page** (c17) with a tool registered by a script of another origin.
+
+### Changed
+
+- The early script now runs on every allowed site, whether or not the browser has WebMCP. Before, only the
+  polyfill of "Add WebMCP to this site" ran early, and only on the sites where you turned it on.
+- **This is a persistent script.** For each site you allowed and gave access to, the extension keeps one
+  small script registered. It runs on every load of that site, also when the side panel is closed. It only
+  notes which script registers each tool; it sends nothing and changes nothing the page can use. Forget this
+  site, Forget all sites or taking the site's access away removes it. It also runs on the other ports of the
+  same host, because Chrome's match patterns do not name a port. After an update of the extension the script
+  is registered again from the new version's files.
+- The WebMCP draft the code was checked against is the one of 24 November 2026.
+
+### Fixed
+
+- **Tools of a same-origin frame under the current draft.** The extension lists and runs only the tools the
+  top window registered. It told a frame's tool by the member `window`; the draft of 24 November 2026 calls that
+  member `source`. Both are now read, so a frame's tool stays out whichever name the browser uses.
+
+### Limits
+
+- A mark is a reason to look twice; no mark proves nothing. An inline script that another script added looks
+  like the page's own. A script on the page can change a tool after it was registered. A tool declared by a
+  form has no registering script. The page can imitate the report: it can tell the extension is present, hide
+  or invent hosts in the line about other sites, and a script that knows how the mark is made can avoid it
+  (for example a script loaded from a `data:` address, or a tool registered before the early script ran).
+  The browser keeps 250 loaded resources by default; when that list is full, scripts added later do not show
+  in the line, and at most 2,000 script entries of a page are read, so the count can be low on a page with
+  more. A page that registers its tools from a script on another host of its own site (a CDN, or a subdomain
+  such as `static.shop.example`) has every tool marked and asked about on every call; the question names that
+  host. See
+  [docs/TOOL-REVIEW.md](docs/TOOL-REVIEW.md) and [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
+- The model's prompt is unchanged, so no model was measured again.
 
 ## [0.1.1] - 2026-11-19
 

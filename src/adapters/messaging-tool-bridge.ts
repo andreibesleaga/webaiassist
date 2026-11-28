@@ -18,6 +18,9 @@ export interface PageInfo {
   readonly tools: readonly ToolInfo[];
   /** The page has a WebMCP interface, with or without tools; undefined when it did not say. */
   readonly webmcp?: boolean;
+  /** Hosts of scripts the page loaded from other origins (at most 16), and how many there are in
+   *  all. Page data, shown as text; absent when there are none or the page did not say. */
+  readonly scripts?: { readonly hosts: readonly string[]; readonly count: number };
 }
 
 export type SendMessage = (message: object) => Promise<unknown>;
@@ -41,6 +44,7 @@ export function toToolInfo(wire: WireTool): ToolInfo {
     ...(wire.form
       ? { form: { autosubmit: wire.form.autosubmit, sensitive: wire.form.sensitive } }
       : {}),
+    ...(wire.scriptOrigin ? { registeredBy: wire.scriptOrigin } : {}),
   };
 }
 
@@ -63,6 +67,12 @@ export class PageError extends Error {
   }
 }
 
+function otherScripts(result: ToolsListResult): Pick<PageInfo, 'scripts'> {
+  const hosts = result.scriptHosts ?? [];
+  const count = Math.max(hosts.length, result.scriptHostCount ?? 0);
+  return count === 0 ? {} : { scripts: { hosts, count } };
+}
+
 function pageInfo(result: ToolsListResult): PageInfo {
   const error = result.ok ? undefined : (result.error ?? 'The page did not list its tools.');
   if (error !== undefined) throw new PageError(error, result.origin, result.access);
@@ -73,6 +83,7 @@ function pageInfo(result: ToolsListResult): PageInfo {
     linkset: result.linkset === true,
     tools: result.tools.map(toToolInfo),
     ...(result.webmcp === undefined ? {} : { webmcp: result.webmcp }),
+    ...otherScripts(result),
   };
 }
 

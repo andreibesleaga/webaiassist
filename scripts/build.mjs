@@ -3,7 +3,7 @@
 // 1. Extension pages and the service worker as ES modules with shared chunks, so each library
 //    is bundled once (the service worker is declared "type": "module").
 // 2. Scripts that go into web pages as classic scripts: the two page-bridge scripts, the
-//    WebMCP polyfill for compat mode, and (development build only) the spike page.
+//    early recorder, WebMCP polyfill for compat mode, and (development build only) the spike page.
 // The engine files (.wasm: llama.cpp and the query engine) are copied in from the installed
 // packages and hash-checked (scripts/model-libs.mjs); wllama's two remote compatibility
 // addresses are replaced, so nothing fetches code.
@@ -75,6 +75,7 @@ await build({
   entryPoints: {
     'content-isolated': 'src/entries/content-isolated.ts',
     'content-main': 'src/entries/content-main.ts',
+    'content-early': 'src/entries/content-early.ts',
     'webmcp-polyfill': 'src/entries/webmcp-polyfill.ts',
     ...(smoke ? { 'spike/spike': 'src/entries/spike-page.ts' } : {}),
   },

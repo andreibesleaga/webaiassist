@@ -38,6 +38,9 @@ export interface ToolInfo {
   readonly annotations?: ToolAnnotations;
   /** Set when the page says the tool is one of its forms (declarative WebMCP). */
   readonly form?: ToolForm;
+  /** The origin of the script that registered the tool, as the early script saw it (only on sites
+   *  where it ran). The page can forge it; it never reaches the model (tool-review.ts, rule 10). */
+  readonly registeredBy?: string;
   /** Written by the extension, never by the page: why the tool is flagged (tool-review.ts). */
   readonly review?: readonly ToolFlag[];
   /** Written by WebAIAssist, not by the page (builtin-tools.ts); no page tool can have it. */

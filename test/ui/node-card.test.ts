@@ -114,7 +114,7 @@ describe('Copy report', () => {
     expect(deps.copied).toEqual([]);
     expect(shown).toContain('# WebMCP tool report');
     expect(shown).toContain('`compose`');
-    expect(shown).toContain('13 Nov 2026');
+    expect(shown).toContain('24 Nov 2026');
     expect(shown).not.toContain(ORIGIN);
     click('copy-report');
     await flush();

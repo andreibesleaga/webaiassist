@@ -3,7 +3,8 @@
 > **In short**
 >
 > - WebAIAssist reads a short, fixed list of things a site publishes about itself, to show you what the site offers and to give the model a few facts.
-> - It reads them for a site you allowed, or after you click the toolbar button on that page. Nothing is read in the background or from other tabs.
+> - It reads them for a site you allowed, or after you click the toolbar button on that page. Nothing is fetched in the background or from other tabs.
+> - On a site you allowed and gave access to, a small script of the extension runs on every load of that site, also when the panel is closed. It only notes which script registers each tool, and it sends nothing.
 > - Requests go to the open site as a plain GET with no cookies and no referrer, and no redirect is followed.
 > - With a model in the browser or Chrome's built-in model, your questions, page text and tool results stay on your computer. A remote chat endpoint receives them.
 > - It does not read your cookies, other tabs, your history or files on your computer.
@@ -19,26 +20,37 @@ status.
   site. At install the extension has access to no site.
 - Or after you click the toolbar button on a page. Chrome then lets the extension work on that tab
   until it closes or moves to another site.
-- Nothing is read in the background, for pages you did not open, or for other tabs.
+- Nothing is fetched in the background, for pages you did not open, or for other tabs.
+- On a site you allowed and gave access to (**Allow**, or **Add WebMCP to this site**), a small script of the
+  extension runs on every load of that site, also when the panel is closed and after a browser restart. It
+  only notes, in the page's own memory, which script registered each tool; it reads nothing from the site
+  and sends nothing, and the note is gone when you leave the page. The panel reads the note when it lists
+  the page's tools. A site you allowed only with the toolbar click has no such script.
+- To stop it, press **Forget this site** or **Forget all sites**, or take the site's access away under
+  the extension's site access in `chrome://extensions`. The extension then removes the script. After an
+  update it registers the script again only for sites that are still allowed.
 
 ## What it reads
 
 All requests go to the open site only, as a plain GET with no cookies and no referrer. Each reply is
-size-limited and must have the expected type.
+size-limited and must have the expected type. The rows about scripts and the page's own data are read
+from the page already open; they make no request.
 
-| What                                                       | Why                                                                               | What you see                                                         | What the model gets                                        |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------- |
-| The page's WebMCP tools                                    | These are the only actions the model can ask for.                                 | Each tool, what it does, read-only or not.                           | The tool list, as untrusted data.                          |
-| `/.well-known/knowledge-linkset`                           | A site's own list of its machine-readable files; marks an AgenticSystemCore node. | Version, counts, relation names, "matches the node's own list" chip. | Up to 20 same-site rows (relation, path, label).           |
-| `/llms.txt`                                                | The site's own summary for AI tools.                                              | Title, link counts.                                                  | Title, summary, section names and link titles.             |
-| `/llms-full.txt`                                           | Shows that a longer version exists.                                               | That it exists, and its size.                                        | Nothing.                                                   |
-| `/robots.txt`                                              | Honours the site's AI-input choice (`Content-Signal`).                            | The choice.                                                          | Nothing. If `ai-input=no`, no site text goes to the model. |
-| `/.well-known/tdmrep.json`                                 | Shows whether the site reserves text-and-data-mining rights.                      | A policy line.                                                       | Nothing.                                                   |
-| `/.well-known/security.txt`                                | Shows the site's security contact.                                                | The first contact; "expired" when so.                                | Nothing.                                                   |
-| `/.well-known/api-catalog`, `/.well-known/agent-card.json` | Shows what APIs and agent skills the site lists.                                  | Counts and names. Many sites publish neither.                        | Nothing.                                                   |
-| `/.well-known/sustainability-data`                         | Shows the site's own energy and carbon statement.                                 | Provider, method, period, values; "signed" shown only as present.    | Nothing.                                                   |
-| The page's own data: JSON-LD, Open Graph, `<link rel>`     | What the page says about itself.                                                  | Type, name, description, date, licence, creator.                     | A short line, as untrusted data.                           |
-| A node's graph, ontology and chunks (explorer tab)         | Draw and query an AgenticSystemCore node's knowledge graph.                       | The graph, a query box, a vocabulary list.                           | Answers to the one built-in query tool (rows, as text).    |
+| What                                                                                            | Why                                                                                                                                                            | What you see                                                         | What the model gets                                        |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------- |
+| The page's WebMCP tools                                                                         | These are the only actions the model can ask for.                                                                                                              | Each tool, what it does, read-only or not.                           | The tool list, as untrusted data.                          |
+| `/.well-known/knowledge-linkset`                                                                | A site's own list of its machine-readable files; marks an AgenticSystemCore node.                                                                              | Version, counts, relation names, "matches the node's own list" chip. | Up to 20 same-site rows (relation, path, label).           |
+| `/llms.txt`                                                                                     | The site's own summary for AI tools.                                                                                                                           | Title, link counts.                                                  | Title, summary, section names and link titles.             |
+| `/llms-full.txt`                                                                                | Shows that a longer version exists.                                                                                                                            | That it exists, and its size.                                        | Nothing.                                                   |
+| `/robots.txt`                                                                                   | Honours the site's AI-input choice (`Content-Signal`).                                                                                                         | The choice.                                                          | Nothing. If `ai-input=no`, no site text goes to the model. |
+| `/.well-known/tdmrep.json`                                                                      | Shows whether the site reserves text-and-data-mining rights.                                                                                                   | A policy line.                                                       | Nothing.                                                   |
+| `/.well-known/security.txt`                                                                     | Shows the site's security contact.                                                                                                                             | The first contact; "expired" when so.                                | Nothing.                                                   |
+| `/.well-known/api-catalog`, `/.well-known/agent-card.json`                                      | Shows what APIs and agent skills the site lists.                                                                                                               | Counts and names. Many sites publish neither.                        | Nothing.                                                   |
+| `/.well-known/sustainability-data`                                                              | Shows the site's own energy and carbon statement.                                                                                                              | Provider, method, period, values; "signed" shown only as present.    | Nothing.                                                   |
+| Which script registered each tool (on a site you allowed and gave access to)                    | To mark a tool that a script from another site added; any such script can add or change a tool.                                                                | A "check" mark with the reason, naming the other site's host.        | Nothing.                                                   |
+| The host names of scripts the page loaded from other sites (at most 16, and how many there are) | The page's own script elements and the browser's list of loaded resources, read when the panel lists the tools. Any of these scripts can add or change a tool. | One line in the tool list.                                           | Nothing.                                                   |
+| The page's own data: JSON-LD, Open Graph, `<link rel>`                                          | What the page says about itself.                                                                                                                               | Type, name, description, date, licence, creator.                     | A short line, as untrusted data.                           |
+| A node's graph, ontology and chunks (explorer tab)                                              | Draw and query an AgenticSystemCore node's knowledge graph.                                                                                                    | The graph, a query box, a vocabulary list.                           | Answers to the one built-in query tool (rows, as text).    |
 
 "Nothing" in the last column means the file is shown to you only. What the model does get is given
 in short form, unless you turn that off in Options ("Give the model short facts from what the

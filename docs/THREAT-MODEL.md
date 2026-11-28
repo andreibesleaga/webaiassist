@@ -10,7 +10,7 @@
 
 What WebAIAssist protects, where the trust boundaries are, how each threat is handled, and
 what remains. Every control names the file that implements it and the test that proves it.
-Version 0.1.1, 19 Nov 2026 (first written for version 0.1.0, 13 Nov 2026).
+Version 0.1.2, 28 Nov 2026 (first written for version 0.1.0, 13 Nov 2026).
 
 ## Assets
 
@@ -284,7 +284,7 @@ tool results to that. Site-allowance refusals are not logged.
 ## Tool security review and parity features (14 Nov 2026)
 
 The definition of a page's tool is hostile input: name, title, description and field texts are written by the
-page. Nine rules read it ([TOOL-REVIEW.md](TOOL-REVIEW.md)); the findings are written by the extension, never
+page. Ten rules read it ([TOOL-REVIEW.md](TOOL-REVIEW.md)); the findings are written by the extension, never
 by the page, and every text of them is shown as text.
 
 | Threat or control                                                                                                                                                                                                                                                                                                                                          | Where it is proved                                                                                |
@@ -302,6 +302,48 @@ by the page, and every text of them is shown as text.
 
 Residual: the review reads definitions only. It does not read the tool's code, does not judge meaning, and a
 description that lies in calm words passes. See "Gaps" in [TOOL-REVIEW.md](TOOL-REVIEW.md).
+
+## Scripts of other sites and who added a tool (0.1.2)
+
+A page can load a script from another site, and that script can add or change a WebMCP tool of the page
+(tool-surface poisoning: [arXiv 2606.06387](https://arxiv.org/abs/2606.06387)). The extension is added to
+a page after the toolbar click, so on a first visit the tools are already registered and it cannot see which
+script registered them. Version 0.1.2 makes two things visible, with no new permission.
+
+| Threat or control                                                                                                                                                                                                                     | Where it is proved                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| On every page the panel reads, one line names the other sites whose scripts run there (at most 16, with the full count). It causes no question. The hosts are page data: bounded in count, length and characters, shown as text only. | `src/adapters/page-scripts.ts`, `src/protocol/schemas.ts`, `test/adapters/page-scripts.test.ts`, `test/protocol/script-hosts.test.ts`, `test/ui/panel-scripts.test.ts` |
+| On a site you allowed (with access to the site), an early script records which script registered each tool. A tool registered by a script of another origin is marked, named in the question and asked about every time.              | `src/adapters/script-source.ts`, `src/adapters/early-scripts.ts`, `test/adapters/script-source.test.ts`, `test/core/tool-review-script.test.ts`, conformance case c17  |
+| The question is decided from the list read at the moment of the call: a tool with a finding then is asked about, and a change of registering script between listing and call refuses the call.                                        | `src/core/tool-step.ts`, `src/core/gate.ts`, `test/core/agent-loop-fresh-review.test.ts`                                                                               |
+| The mark and the line change nothing the model is given.                                                                                                                                                                              | `test/core/tool-review-script.test.ts`                                                                                                                                 |
+| No new permission: the manifest differs from 0.1.1 only in its version.                                                                                                                                                               | `scripts/check-dist.mjs`, `test/scripts/check-dist.test.ts`                                                                                                            |
+
+Stated limits. A mark is a reason to look twice; no mark proves nothing.
+
+- An inline script that another script added to the page looks like the page's own, so its tools are not marked.
+- A script on the page can change a tool after its registration. The mark names the script that registered it.
+- A tool declared by a form has no registering script and is never marked.
+- The page can imitate the report: it can forge a call stack or take over `registerTool` before the early script runs.
+- A script that knows the mark can avoid it (a `data:` script, a function name written like an address, a
+  registration before the early script ran). The page can tell the extension is present, and can hide or
+  invent hosts in the other-sites line (it can change `document.scripts` and the resource list; that list
+  holds 250 entries by default).
+- Two scripts with the same definition, or a registration the browser refused, are told apart by asking: the
+  other-origin script is named, which can be a script whose registration was refused. A tool whose
+  description changed after registration has no mark.
+- At most 2,000 script entries of a page are read, so the count of other sites can be low on a page with more.
+- A registration that the browser refuses still leaves its record, so a refused attempt by another site's
+  script can mark the page's own tool (asking rather than hiding). At most 4 records are kept for a tool name
+  and 512 in all, so a script that floods registrations can push a record out.
+- A site whose own tools are registered by a script served from another host of the same company (a CDN or a
+  subdomain) has every tool asked about on every call; the question names that host.
+- The recorder reads the tool's name and description before the browser does; a page whose object answers
+  differently each time can make the record differ from what is registered.
+- The early script is a persistent script of the extension. It runs on every load of a site you allowed, also
+  with the panel closed, and only notes which script registers each tool; nothing is sent. Chrome's match
+  patterns do not bind a port, so it also runs on the site's other ports.
+- The early script runs only on a site you allowed and gave access to (not with the toolbar button alone), and from the page load after that.
+  On other pages and first visits there is no mark, only the line about other sites' scripts.
 
 ## Why the manifest has no `connect-src` list
 

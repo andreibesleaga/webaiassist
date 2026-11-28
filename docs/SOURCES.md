@@ -3,7 +3,7 @@
 > **In short**
 >
 > - These are the sources read for the design, each with the date it was fetched. Facts that change often are re-checked before each release.
-> - The WebMCP specification is a Draft Community Group Report (13 Nov 2026 when re-read). It is not a W3C Standard.
+> - The WebMCP specification is a Draft Community Group Report (24 Nov 2026 when re-read on 28 Nov 2026). It is not a W3C Standard.
 > - The section "Not verified" lists what could not be confirmed, such as the MCP annotation property names and the full set of Prompt API availability values.
 > - Web page fetches were summarised by a small model, so recheck quoted wording against the source before you cite it in a paper or a store listing.
 > - A search on 16 Nov 2026 found no other tool with a model inside the browser that also calls the page's WebMCP tools. A search cannot prove that none exists.
@@ -14,7 +14,7 @@ Primary sources read for the design, with the date each was fetched. Facts that 
 
 - URLs: <https://webmachinelearning.github.io/webmcp/>, <https://github.com/webmachinelearning/webmcp>, <https://raw.githubusercontent.com/webmachinelearning/webmcp/main/implementation-status.md>
 - Fetched 12 Nov 2026.
-- The spec is a Draft Community Group Report dated 11 November 2026 when first read on 12 Nov 2026; the same page, read again on 14 Nov 2026, is dated 13 November 2026 (Web Machine Learning Community Group). It is not a W3C Standard and is not on the Standards Track. The repository page shows 179 commits but no latest-commit date.
+- The spec is a Draft Community Group Report dated 11 November 2026 when first read on 12 Nov 2026; the same page, read again on 14 Nov 2026, is dated 13 November 2026 (Web Machine Learning Community Group); read again on 28 Nov 2026 it is dated 24 November 2026: status line "Draft Community Group Report, 24 November 2026", API on `document.modelContext` (`registerTool`, `getTools`, `executeTool`; tools are removed by aborting the signal given to `registerTool`). It is not a W3C Standard and is not on the Standards Track. The repository page shows 179 commits but no latest-commit date.
 - Entry point is `document.modelContext`, defined by a partial interface on `Document`. The spec text does not mention `navigator.modelContext`. `provideContext` does not appear in the spec or the repository page.
 - Interface (`[Exposed=Window, SecureContext] interface ModelContext : EventTarget`): `registerTool(ModelContextTool tool, optional options)` returns `Promise<undefined>`; `getTools(optional options)` returns `Promise<sequence<RegisteredTool>>`; `executeTool(RegisteredTool tool, optional object inputObject, optional options)` returns `Promise<DOMString>` (the stringified result). Event handler attributes: `ontoolchange`, `ontoolactivated`, `ontoolcancel`. The activated and cancel events expose a read-only `toolName`.
 - `executeTool` takes the `RegisteredTool` object returned by `getTools`, not a tool name.

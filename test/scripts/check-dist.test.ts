@@ -19,6 +19,7 @@ const FILES = [
   'ui.css',
   'content-isolated.js',
   'content-main.js',
+  'content-early.js',
   'query-worker.js',
   'webmcp-polyfill.js',
   'explorer.html',

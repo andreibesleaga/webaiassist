@@ -10,6 +10,7 @@ import { toolRows } from '../core/tool-card';
 import { forModel, offeredTools } from '../core/tool-offer';
 import { byId } from './dom';
 import { t } from './i18n';
+import { knownParts } from './card-known';
 import { renderAccess, renderCard, type CardView } from './page-card';
 import { allowLabel, errorStatus, statusOf, statusText, type PageStatus } from './page-status';
 import type { PanelController, SiteState } from './panel-controller';
@@ -67,13 +68,9 @@ function overridden(ctx: PanelController): boolean {
 }
 
 function cardView(ctx: PanelController, looking: boolean): CardView {
-  const { page, site } = ctx.state;
-  const known = {
-    ...(page?.title === undefined ? {} : { title: page.title }),
-    ...(site?.facts ? { facts: site.facts } : {}),
-  };
+  const { page } = ctx.state;
   return {
-    ...known,
+    ...knownParts(ctx.state),
     tools: page?.info ? toolRows(page.info.tools) : [],
     looking,
     node: isNode(ctx),
