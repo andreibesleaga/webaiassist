@@ -3,7 +3,7 @@
 > **In short**
 >
 > - WebAIAssist is a Manifest V3 extension for Chromium-based desktop browsers. Firefox and Safari are not supported. The minimum is Chrome 126.
-> - Tested: Chrome 157 on Windows 10 by the maintainer, and headless Chromium 156 in the automated tests. Edge, Brave, Opera and Vivaldi were not tested.
+> - Tested: Chrome 157 and Chrome 158 on Windows 10 by the maintainer, and headless Chromium 156 in the automated tests. Edge, Brave, Opera and Vivaldi were not tested.
 > - In the summary table, "Not documented" means no vendor page was found today. It does not mean unsupported.
 > - Model paths need: WebGPU in the offscreen document (graphics card; the same engine file as the processor), Chrome 137 or later (processor), Chrome 138 or later and the hardware Chrome lists (built-in model).
 > - WebMCP in Chrome is an origin trial from Chrome 149, with a local flag for development.
@@ -129,5 +129,6 @@ Google Chrome (see [EVAL.md](EVAL.md)). Measured in Playwright's Chromium 156.0.
 than letters, digits, underscore, hyphen and dot are refused with `InvalidStateError`; input is
 not checked against `inputSchema`; an empty result comes back as "Operation succeeded"; declarative
 form tools work (`toolname`, `tooldescription`, `toolautosubmit`, `SubmitEvent.agentInvoked`).
-Chrome 157 results (15 Nov 2026): 16 of 16 cases as expected, in the browser alone and with the extension
-([EVAL.md](EVAL.md)).
+Chrome 157 results (15 Nov 2026): 16 of 16 cases as expected, in the browser alone and with the extension.
+Chrome 158 results (28 Nov 2026, version 0.1.2): 17 of 17 cases as expected, in the browser alone and with
+the extension ([EVAL.md](EVAL.md)).
