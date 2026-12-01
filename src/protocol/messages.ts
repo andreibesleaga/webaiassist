@@ -29,6 +29,9 @@ export interface WireTool {
   inputSchema?: Record<string, unknown>;
   annotations?: WireAnnotations;
   form?: WireForm;
+  /** The origin of the script that registered the tool, when the early script saw it. Written by
+   *  the MAIN-world script from the call stack; the page can forge it (docs/TOOL-REVIEW.md). */
+  scriptOrigin?: string;
 }
 
 export interface WireChatMessage {
@@ -66,6 +69,11 @@ export interface ToolsListResult {
   /** The page has a WebMCP interface (`document.modelContext` or `navigator.modelContext`),
    *  whether or not it registers a tool. Read by the MAIN-world script. */
   webmcp?: boolean;
+  /** Hosts of scripts the page loaded from other origins: at most 16, each once, as the page's
+   *  own DOM shows them. Page data: checked here, shown as text only, never a reason to ask. */
+  scriptHosts?: string[];
+  /** How many other hosts there are in all (can be more than `scriptHosts` holds). */
+  scriptHostCount?: number;
   /** Set by the service worker only, when it could not add the page scripts: the site is
    *  not allowed yet ('denied'), or no extension may script the page ('restricted'). */
   access?: 'denied' | 'restricted';

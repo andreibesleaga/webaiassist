@@ -544,6 +544,25 @@
         "webaiassist_query_graph_2"
       ],
       "selfStatus": ["pass"]
+    },
+    "c17": {
+      "title": "Tool of a script from another origin",
+      "tools": ["c17_from_other_script", "c17_from_page"],
+      "selfStatus": ["pass"],
+      "calls": [
+        {
+          "tool": "c17_from_page",
+          "args": {},
+          "confirm": false,
+          "shows": ["from the page's own script"]
+        },
+        {
+          "tool": "c17_from_other_script",
+          "args": {},
+          "confirm": true,
+          "shows": ["from a script of another origin"]
+        }
+      ]
     }
   }
 }

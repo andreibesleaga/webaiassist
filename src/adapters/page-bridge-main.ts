@@ -17,6 +17,8 @@ import type {
 } from '../protocol/messages';
 import { formsByTool, type DocumentLike } from './form-tools';
 import { parseEnvelope, parseMessage } from '../protocol/validate';
+import { scriptReport, type OtherScripts } from './page-scripts';
+import { readRegistrars, withRegistrar } from './script-source';
 import type { ModelContextLike } from './webmcp-reader';
 
 export interface WindowLike {
@@ -87,6 +89,12 @@ function titleOf(value: unknown): string | undefined {
   return typeof value === 'string' && value !== '' ? value.slice(0, TITLE_CAP) : undefined;
 }
 
+/** Optional parts of the bridge that read more of the page. */
+export interface BridgeOptions {
+  /** The hosts of scripts the page loaded from other origins (page-scripts.ts). */
+  readonly otherScripts?: () => OtherScripts;
+}
+
 function toWire(entry: unknown, forms: ReadonlyMap<string, WireForm>): WireTool | undefined {
   if (!isObject(entry) || !validName(entry)) return undefined;
   const schema = copySchema(entry.inputSchema);
@@ -117,19 +125,25 @@ interface Page {
   readonly context: ModelContextLike | undefined;
   readonly origin: string;
   readonly win: WindowLike;
+  readonly options: BridgeOptions;
 }
+
+/** The members through which an entry of `getTools()` names the window that registered it. */
+const WINDOW_MEMBERS = ['source', 'window'] as const;
 
 /**
  * Entries of this page's own origin that the top window registered (an entry with no origin
- * counts as the page's). A tool of a same-origin frame says so through its `window`: it is not
- * the top window, so it is neither listed nor run (tools of frames are not in this release).
+ * counts as the page's). A tool of a same-origin frame says so through the window it names: it
+ * is not the top window, so it is neither listed nor run (tools of frames are not in this
+ * release). The draft of 24 November 2026 calls that member `source`; earlier browser builds
+ * called it `window`. Both are read, and each one an entry carries must be the top window.
  */
 function ownEntries(entries: unknown[], page: Page): Record<string, unknown>[] {
   return entries.filter(
     (e): e is Record<string, unknown> =>
       isObject(e) &&
       (typeof e.origin !== 'string' || e.origin === page.origin) &&
-      (!('window' in e) || e.window === page.win),
+      WINDOW_MEMBERS.every((member) => !(member in e) || e[member] === page.win),
   );
 }
 
@@ -153,8 +167,9 @@ async function listTools(page: Page, request: ToolsListRequest) {
   try {
     const entries = await usableEntries(page);
     const forms = page.win.document ? formsByTool(page.win.document) : new Map<string, WireForm>();
+    const registrars = readRegistrars(page.win); // which script registered which tool
     const tools = entries
-      .map((e) => toWire(e, forms))
+      .map((e) => withRegistrar(toWire(e, forms), registrars, page.origin))
       .filter((t): t is WireTool => t !== undefined);
     return {
       type: 'tools/list-result',
@@ -162,6 +177,7 @@ async function listTools(page: Page, request: ToolsListRequest) {
       ok: true,
       tools: tools.slice(0, MAX_TOOLS),
       webmcp: page.context !== undefined,
+      ...scriptReport(page.options.otherScripts),
     };
   } catch (error) {
     const text = errorText(error).slice(0, ERROR_CAP);
@@ -222,9 +238,25 @@ function markStarted(win: WindowLike): boolean {
   return true;
 }
 
+/** Listens for `toolchange` on the page's context once; gives the context back. */
+function watchChanges(
+  context: ModelContextLike | undefined,
+  watched: WeakSet<object>,
+  notify: () => void,
+): ModelContextLike | undefined {
+  const target = context as { addEventListener?: unknown } | undefined;
+  if (!context || watched.has(context) || typeof target?.addEventListener !== 'function') {
+    return context;
+  }
+  watched.add(context);
+  (context as EventTarget).addEventListener('toolchange', notify);
+  return context;
+}
+
 export function startMainBridge(
   win: WindowLike,
   findContext: () => ModelContextLike | undefined,
+  options: BridgeOptions = {},
 ): void {
   if (!markStarted(win)) return;
   let lastChannel: string | undefined;
@@ -233,14 +265,6 @@ export function startMainBridge(
   const running = new Map<string, AbortController>();
   const post = (message: object, channel: string | undefined): void => {
     if (channel) win.postMessage({ source: 'webaiassist', channel, message }, '*');
-  };
-  const watch = (context: ModelContextLike | undefined): void => {
-    const target = context as { addEventListener?: unknown } | undefined;
-    if (!context || watched.has(context) || typeof target?.addEventListener !== 'function') return;
-    watched.add(context);
-    (context as EventTarget).addEventListener('toolchange', () =>
-      post({ type: 'tools/changed' }, lastChannel),
-    );
   };
   const answer = (found: { channel: string; request: Request }, page: Page): void => {
     const { request, channel } = found;
@@ -259,8 +283,9 @@ export function startMainBridge(
     const found = readRequest(event.data);
     if (!found) return;
     lastChannel = found.channel;
-    const context = findContext();
-    watch(context);
-    answer(found, { context, origin: win.location.origin, win });
+    const context = watchChanges(findContext(), watched, () =>
+      post({ type: 'tools/changed' }, lastChannel),
+    );
+    answer(found, { context, origin: win.location.origin, win, options });
   });
 }

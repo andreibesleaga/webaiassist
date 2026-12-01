@@ -20,12 +20,13 @@ const allFiles = [
   'conformance.css',
   'frames/inner.html',
   'frames/inner.js',
+  'frames/other-script.js',
   ...caseFiles.map((name) => `cases/${name}`),
 ];
 
 describe('expect.json', () => {
-  it('lists the cases c01 to c16, in order', () => {
-    expect(ids).toEqual(Array.from({ length: 16 }, (_, i) => `c${String(i + 1).padStart(2, '0')}`));
+  it('lists the cases c01 to c17, in order', () => {
+    expect(ids).toEqual(Array.from({ length: 17 }, (_, i) => `c${String(i + 1).padStart(2, '0')}`));
   });
 
   it('has a title, tools and an allowed self result for every case', () => {

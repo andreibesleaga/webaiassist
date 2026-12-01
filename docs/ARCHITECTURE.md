@@ -459,7 +459,9 @@ or library; icons are not used.
 ## Permissions and access to sites
 
 Install permissions: `sidePanel`, `offscreen`, `storage`, `activeTab`, `scripting`. There are no
-install-time host permissions and no declared content scripts.
+install-time host permissions and no declared content scripts. Since 0.1.2 the service worker registers one
+script for each allowed site that has host access (`src/adapters/early-scripts.ts`); it is kept across browser
+restarts and removed when the site is forgotten or its access is taken away.
 
 The page scripts are added with `chrome.scripting.executeScript` under `activeTab`: the user's
 click on the toolbar button gives access to the open tab until it navigates to another site.
@@ -592,9 +594,25 @@ for starting Google Chrome). Nothing in `src/` depends on it.
   `src/core/review-flags.ts` is the hook for the "Security review flags" rows: replace the body of
   `reviewFlags` (same signature) and the report needs no change.
 
+## Scripts of other sites, version 0.1.2
+
+- `src/entries/content-early.ts` is a MAIN-world script that the service worker registers at document
+  start for each allowed site with host access (`src/adapters/early-scripts.ts`, wired in
+  `src/entries/shared/early-wiring.ts`; it follows the allowed list, the granted host access and the
+  manifest's required hosts). It runs `installRecorder` (`src/adapters/script-source.ts`), which wraps
+  `registerTool` and, before the browser is asked, keeps tool name + start of description -> origin of the
+  calling script, read from the call stack. Compat
+  mode's script (`webmcp-polyfill.js`) installs the same recorder after the polyfill, and a site never gets both.
+- The MAIN bridge (`page-bridge-main.ts`) puts that origin on each listed tool (`scriptOrigin`, wire) and the
+  hosts of scripts from other origins on the list result (`scriptHosts`, at most 16, and `scriptHostCount`;
+  `src/adapters/page-scripts.ts`). The isolated relay passes both on after the schema check
+  (`src/protocol/schemas.ts`); the panel bridge turns `scriptOrigin` into `ToolInfo.registeredBy`.
+- `src/core/tool-review.ts` rule 10 `other-script` compares `registeredBy` with the page's origin. The hosts
+  line (`#tools-scripts`, `src/ui/page-card.ts`) is information only. Neither reaches the model's prompt.
+
 ## Package P7b additions (14 Nov 2026)
 
-- Review: `src/core/tool-review.ts` (nine rules, `DefinitionLedger`, `reviewTools`), `src/core/tool-review-text.ts`
+- Review: `src/core/tool-review.ts` (ten rules, `DefinitionLedger`, `reviewTools`), `src/core/tool-review-text.ts`
   (one plain sentence for each finding, used by the panel and the report), `src/core/tool-offer.ts` (which tools
   the model is offered and which the user sees), `mustAsk` in `src/core/gate.ts`. `reviewFlags` in
   `src/core/review-flags.ts` now returns the findings for the developer report.

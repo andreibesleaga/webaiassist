@@ -30,10 +30,18 @@ here may never be built. What a release contains is in [CHANGELOG.md](CHANGELOG.
 
 - Bring your own model file, chosen with a local file picker. Never a typed address.
 - Re-measure every model path after each Chrome and model update (see [docs/EVAL.md](docs/EVAL.md)).
+- Move to wllama 4 (the engine for the models in the browser). The models would need measuring again.
+- Take the tool list out of the system message the model is given. This changes what the model reads, so it
+  would need measuring again too.
 
 ## Browsers
 
 - Check Edge and Brave and record what works.
+
+## Done
+
+- Version 0.1.2: the tool list shows which other sites' scripts a page runs, and on a site you allowed it marks a
+  tool that a script from another site added ([docs/TOOL-REVIEW.md](docs/TOOL-REVIEW.md)).
 
 ## Not planned
 

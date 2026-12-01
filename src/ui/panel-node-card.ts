@@ -51,7 +51,7 @@ export function bindReport(ctx: PanelController): void {
     }
     const info = ctx.state.page?.info;
     if (!info) return note(ctx, t('reportNoPage'));
-    preview.textContent = toolReport(info.tools);
+    preview.textContent = toolReport(info.tools, undefined, info.origin);
     box.hidden = false;
     button.textContent = t('reportCopy');
   });

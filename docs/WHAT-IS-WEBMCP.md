@@ -19,10 +19,10 @@ With it, the page says "I can search; give me a query".
 
 WebMCP is a draft. It is published by the Web Machine Learning Community Group, a group that works
 in the open under the W3C. The newest version when this page was written is the Draft Community
-Group Report of 13 Nov 2026
+Group Report of 24 Nov 2026
 ([webmachinelearning.github.io/webmcp](https://webmachinelearning.github.io/webmcp/)). The document
 says of itself: "It is not a W3C Standard nor is it on the W3C Standards Track." It can change.
-This extension was written against the draft of 13 Nov 2026.
+This extension was written against the draft of 24 Nov 2026.
 
 Chrome documents WebMCP as an early feature: an origin trial for sites from Chrome 149, and a
 local switch for development

@@ -3,6 +3,7 @@
 // schema matches its type in messages.ts. This file has type-only imports so that
 // scripts/gen-validators.ts can load it with Node's type stripping.
 import type { JSONSchemaType } from 'ajv';
+import { HOST, SCRIPT_ORIGIN } from './script-schemas.ts';
 import { siteFile, siteGraphFile, sitePage } from './site-schemas.ts';
 import type {
   GpuProbeRequest,
@@ -78,6 +79,7 @@ const tool: JSONSchemaType<WireTool> = {
     inputSchema: { ...OBJECT, nullable: true },
     annotations: { ...annotations, nullable: true },
     form: { ...form, nullable: true },
+    scriptOrigin: SCRIPT_ORIGIN,
   },
   required: ['name', 'description'],
 };
@@ -128,6 +130,8 @@ const toolsListResult: JSONSchemaType<ToolsListResult> = {
     origin: ORIGIN,
     linkset: OPTIONAL_FLAG,
     webmcp: OPTIONAL_FLAG,
+    scriptHosts: { type: 'array', items: HOST, maxItems: 16, nullable: true },
+    scriptHostCount: { type: 'integer', minimum: 0, maximum: 10000, nullable: true },
     access: { type: 'string', enum: ['denied', 'restricted'], nullable: true },
   },
   required: ['type', 'id', 'ok', 'tools'],

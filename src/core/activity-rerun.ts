@@ -6,7 +6,7 @@
 // user's Allow. The question is built by the caller from the same parts as the side panel's
 // question, with the tool carrying its review (listed through offeredTools, as for a manual run).
 import { REDACTED, REMOVED } from './export';
-import { sameTool } from './gate';
+import { sameTool, showedAllFindings } from './gate';
 import type { ToolCall } from './ports/activity-log';
 import type { ToolCallApproval } from './ports/chat-ui';
 import type { SiteGrants } from './ports/site-grants';
@@ -62,6 +62,11 @@ function isRunnable(args: unknown): boolean {
   return !HIDDEN.some((marker) => text.includes(marker));
 }
 
+/** The tool after the question is the one the question showed, with no finding it did not show. */
+function unchanged(asked: ToolInfo, now: ToolInfo | undefined): boolean {
+  return now !== undefined && sameTool(asked, now) && showedAllFindings(asked, now);
+}
+
 export async function rerunToolCall(
   deps: RerunDeps,
   target: { readonly tabId: number; readonly origin: string },
@@ -80,7 +85,7 @@ export async function rerunToolCall(
   }
   const again = await listed(deps.bridge, target.tabId, target.origin, past.name);
   if (again.otherSite) return { state: 'other-site' };
-  if (!sameTool(first.tool, again.tool)) return { state: 'tool-changed' };
+  if (!unchanged(first.tool, again.tool)) return { state: 'tool-changed' };
   try {
     const result = await deps.bridge.call(target, past.name, args);
     return { state: 'ran', ok: result.ok, text: result.text };

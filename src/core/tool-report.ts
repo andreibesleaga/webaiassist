@@ -7,7 +7,7 @@ import { visible } from './tool-card';
 import type { ToolInfo } from './types';
 
 /** The WebMCP draft the checks were written against (read again on this date). */
-export const WEBMCP_DRAFT_DATE = '13 Nov 2026';
+export const WEBMCP_DRAFT_DATE = '24 Nov 2026';
 
 const NAME_CAP = 64;
 const TEXT_CAP = 200;
@@ -67,8 +67,12 @@ function section(title: string, rows: readonly string[], none: string): string[]
 const problemRows = (tools: readonly ToolInfo[], find: (t: ToolInfo) => string[]): string[] =>
   tools.flatMap((tool) => find(tool).map((problem) => `- ${nameOf(tool)}: ${problem}`));
 
-export function toolReport(tools: readonly ToolInfo[], flags: ReviewFlags = reviewFlags): string {
-  const flagRows = flags(tools).map(
+export function toolReport(
+  tools: readonly ToolInfo[],
+  flags: ReviewFlags = reviewFlags,
+  origin?: string,
+): string {
+  const flagRows = flags(tools, origin).map(
     (row) =>
       `- \`${line(row.tool, NAME_CAP).replace(/`/g, "'")}\`: ${line(row.flag, NAME_CAP)}: ${line(row.detail, TEXT_CAP)}`,
   );

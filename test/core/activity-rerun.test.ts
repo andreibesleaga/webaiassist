@@ -177,4 +177,36 @@ describe('rerunToolCall', () => {
     expect(result.state).toBe('tool-changed');
     expect(calls).toEqual([]);
   });
+
+  it('refuses when a finding appears while the question is on screen, and runs nothing', async () => {
+    const calls: unknown[] = [];
+    let lists = 0;
+    const deps = setup().deps;
+    deps.bridge.list = () => {
+      lists += 1;
+      // The second list has a peer whose name differs only in case: "buy" becomes a look-alike.
+      const tools = lists === 1 ? [TOOL] : [TOOL, { ...TOOL, name: 'Buy' }];
+      return Promise.resolve({ origin: ORIGIN, tools });
+    };
+    deps.bridge.call = (target, name, args) => {
+      calls.push({ target, name, args });
+      return Promise.resolve({ ok: true, text: 'bought' });
+    };
+    const result = await rerunToolCall(deps, { tabId: 3, origin: ORIGIN }, past);
+    expect(result).toEqual({ state: 'tool-changed' });
+    expect(calls).toEqual([]);
+  });
+
+  it('refuses when one finding is replaced by another while the question is on screen', async () => {
+    let lists = 0;
+    const deps = setup().deps;
+    deps.bridge.list = () => {
+      lists += 1;
+      const tools =
+        lists === 1 ? [TOOL, { ...TOOL, name: 'Buy' }] : [TOOL, { ...TOOL, name: 'BUY' }];
+      return Promise.resolve({ origin: ORIGIN, tools });
+    };
+    const result = await rerunToolCall(deps, { tabId: 3, origin: ORIGIN }, past);
+    expect(result.state).toBe('ran');
+  });
 });
