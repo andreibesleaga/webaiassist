@@ -29,12 +29,9 @@ describe('reviewFlags', () => {
 
   it('puts the detail word into the reason', () => {
     const rows = reviewFlags([tool('delete_account', 'Deletes the account.')]);
-    expect(rows).toEqual([
-      expect.objectContaining({
-        flag: 'read-only-contradicted',
-        detail: expect.stringContaining('delete'),
-      }),
-    ]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.flag).toBe('read-only-contradicted');
+    expect(rows[0]?.detail).toContain('delete');
   });
 
   it('has a reason for every rule id', () => {

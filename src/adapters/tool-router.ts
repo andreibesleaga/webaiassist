@@ -60,11 +60,22 @@ function checkReply(request: Request, reply: unknown): Result {
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
+const CLOSED = /closed before a response|channel closed/i;
+const closedBeforeAnswer = (error: unknown): boolean => CLOSED.test(errorText(error));
+
+function closedFailure(request: ToolsCallRequest, error: unknown): ToolsCallResult {
+  const text = `The page did not answer (the page navigated, or closed the connection): ${errorText(error)}`;
+  return { type: 'tools/call-result', id: request.id, ok: false, text };
+}
+
 async function ask(request: Request, tabId: number, deps: TabDeps): Promise<Result> {
   const message = forTab(request);
   try {
     return checkReply(request, await deps.sendToTab(tabId, message));
-  } catch {
+  } catch (error) {
+    // The page closed the connection while a call ran (it navigated): the call is not sent again.
+    if (request.type === 'tools/call' && closedBeforeAnswer(error))
+      return closedFailure(request, error);
     // Nobody listens in the tab yet: add the page scripts, then try once more.
   }
   try {

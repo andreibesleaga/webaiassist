@@ -110,6 +110,8 @@ describe('the result of a tool', () => {
   it('a null result (the page navigated) and an undefined one read as one plain sentence', async () => {
     expect(await callWith(null)).toMatchObject({ ok: true, text: NO_RESULT_TEXT });
     expect(await callWith(undefined)).toMatchObject({ ok: true, text: NO_RESULT_TEXT });
+    // Chrome's executeTool gives a null result back as the text "null" (seen in Chromium 156).
+    expect(await callWith('null')).toMatchObject({ ok: true, text: NO_RESULT_TEXT });
     expect(NO_RESULT_TEXT).toContain('the page navigated');
     expect(NO_RESULT_TEXT).not.toMatch(/null/i);
   });

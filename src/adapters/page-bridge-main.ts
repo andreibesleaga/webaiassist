@@ -169,9 +169,10 @@ async function listTools(page: Page, request: ToolsListRequest) {
   }
 }
 
-/** The text of a result: a string as it is, nothing (null, undefined) as one plain sentence. */
+/** The text of a result: a string as it is, nothing (null, undefined, or Chrome's text "null")
+ *  as one plain sentence. */
 function resultText(result: unknown): string {
-  if (typeof result === 'string') return result;
+  if (typeof result === 'string') return result === 'null' ? NO_RESULT_TEXT : result;
   return result === null || result === undefined ? NO_RESULT_TEXT : String(JSON.stringify(result));
 }
 

@@ -213,6 +213,16 @@ site you know has them, either turn on **WebMCP for testing** at
 **Add WebMCP to this site** in the panel (compat mode: it loads the WebMCP polyfill on that
 site, after you allow access to it). Other browsers: [docs/BROWSERS.md](docs/BROWSERS.md).
 
+## Tool review and tool details
+
+Each tool of the open page is read against nine written rules ([docs/TOOL-REVIEW.md](docs/TOOL-REVIEW.md)). A
+tool with a finding is marked **check** with its reasons and is always asked about. Click a tool's name in the
+list to see everything the page said about it (title, full description, the four hints, its fields), and **Run…**
+to run it by hand: you are asked first, as for any call. A tool the page marks as having hard-to-undo
+consequences is asked about twice. A form tool tells you that the page waits for you to press Submit. A tool
+with the `debugging` hint is shown as **for developers** and the model is never offered it. The number on the
+toolbar icon counts the tools of a site you allowed.
+
 ## Privacy
 
 With the model in the browser or Chrome's built-in model, your questions, the page text and
@@ -315,6 +325,7 @@ release steps. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the design.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): parts of the extension, message flow,
   confirmation gate, permissions.
 - [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md): threats, controls and the tests that prove them.
+- [docs/TOOL-REVIEW.md](docs/TOOL-REVIEW.md): the nine rules of the tool review, the comparison with OWASP and its gaps.
 - [docs/PRIVACY.md](docs/PRIVACY.md): what leaves the computer and what is stored.
 - [docs/A11Y.md](docs/A11Y.md): accessibility checks and results.
 - [docs/SCENARIOS.md](docs/SCENARIOS.md): every scenario of `features/`, its tags, its test and

@@ -550,3 +550,18 @@ for starting Google Chrome). Nothing in `src/` depends on it.
 - Developer report: `src/core/tool-report.ts` (Markdown text, schema and annotation checks);
   `src/core/review-flags.ts` is the hook for the "Security review flags" rows: replace the body of
   `reviewFlags` (same signature) and the report needs no change.
+
+## Package P7b additions (14 Nov 2026)
+
+- Review: `src/core/tool-review.ts` (nine rules, `DefinitionLedger`, `reviewTools`), `src/core/tool-review-text.ts`
+  (one plain sentence for each finding, used by the panel and the report), `src/core/tool-offer.ts` (which tools
+  the model is offered and which the user sees), `mustAsk` in `src/core/gate.ts`. `reviewFlags` in
+  `src/core/review-flags.ts` now returns the findings for the developer report.
+- Panel: `src/ui/tool-item.ts` (a list row), `src/ui/tool-detail.ts` (detail view and the "Run…" box),
+  `src/ui/panel-manual-run.ts` (a run started by hand: core `runTool` with `manual` and "ask for every call",
+  no model), `src/ui/confirm-parts.ts` (reasons and form lines in the question), `src/ui/messages-parity-en.ts`.
+  The second question lives in `PanelUI.confirmToolCall`.
+- Wire: `tools/cancel` (panel, service worker, isolated relay, MAIN script) so Stop reaches the page's tool;
+  the `debugging` hint and the declarative form facts travel with a tool.
+- Toolbar number: `src/adapters/tool-badge.ts` (pure, injected browser calls) and `src/entries/shared/badge-wiring.ts`
+  (events); it asks `permissions.contains` for the tab's origin and lists tools only when the site is allowed.
