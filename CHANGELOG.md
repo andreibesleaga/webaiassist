@@ -26,6 +26,8 @@ that visible. It adds no permission: the manifest differs from 0.1.1 only in its
   stats.example. Any of them can add or change a tool." It names at most 16 sites and gives the full count of the other sites (when none can be named, it gives only the number).
   The line asks nothing of you and does not change when you are asked: most pages load such scripts, and a
   question on every page would teach people to click Allow.
+- **The line also shows on a page with no tools.** A page that runs scripts from other sites but registers
+  no tool still gets the line, with no Tools button to open.
 - **A mark for a tool that a script from another site added.** On a site you allowed through the Allow
   button or "Add WebMCP to this site", a small script of the extension now runs before the page's own scripts
   and notes which script registers each tool. A tool added by a script from another site is marked
