@@ -560,6 +560,13 @@ release steps. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the design.
 - [SECURITY.md](SECURITY.md): how to report a vulnerability.
 - [CHANGELOG.md](CHANGELOG.md): changes.
 
+## Citation
+
+Releases are archived on Zenodo. All versions:
+[10.5281/zenodo.25038767](https://doi.org/10.5281/zenodo.25038767); version 0.1.1:
+[10.5281/zenodo.25038768](https://doi.org/10.5281/zenodo.25038768). Citation data is in
+[CITATION.cff](CITATION.cff).
+
 ## Licence
 
 Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
