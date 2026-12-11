@@ -1,0 +1,30 @@
+# Citation File Format 1.2.0 — https://citation-file-format.github.io
+# How to cite this software. Read by GitHub, Zenodo and reference managers.
+cff-version: 1.2.0
+message: 'If you use this software, please cite it as below.'
+title: 'WebAIAssist: a local AI model in the side panel that uses the WebMCP tools of the open page'
+abstract: >-
+  A side panel for Chrome with a small AI model that runs on the user's own
+  computer. It uses the tools a web page offers through WebMCP, and asks before
+  each call. Works with AgenticSystemCore nodes.
+type: software
+authors:
+  - family-names: 'Besleaga'
+    given-names: 'Andrei N.'
+    orcid: 'https://orcid.org/0009-0001-3464-5283'
+license: Apache-2.0
+repository-code: 'https://github.com/andreibesleaga/webaiassist'
+url: 'https://agenticsystemcore.com/webaiassist'
+version: '0.1.1'
+date-released: 2026-11-19
+keywords:
+  - WebMCP
+  - browser extension
+  - local AI model
+identifiers:
+  - type: doi
+    value: '10.5281/zenodo.25038767'
+    description: 'All versions of WebAIAssist on Zenodo; resolves to the latest'
+  - type: doi
+    value: '10.5281/zenodo.25038768'
+    description: 'WebAIAssist 0.1.1 on Zenodo'
