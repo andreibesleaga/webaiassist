@@ -74,6 +74,8 @@ function answer(deps: RelayDeps, request: Request, reply: PageResult): object {
     ...(HTTP_ORIGIN.test(origin) ? { origin } : {}),
     linkset: deps.hasLinkset(),
     ...(reply.webmcp === undefined ? {} : { webmcp: reply.webmcp }),
+    ...(reply.scriptHosts === undefined ? {} : { scriptHosts: reply.scriptHosts }),
+    ...(reply.scriptHostCount === undefined ? {} : { scriptHostCount: reply.scriptHostCount }),
   };
 }
 

@@ -44,9 +44,14 @@ function stubChrome(): Stub {
       onInstalled: { addListener: () => undefined },
       onStartup: { addListener: () => undefined },
       onConnect: { addListener: (l: ConnectListener) => stub.connectListeners.push(l) },
+      getManifest: () => ({}),
       sendMessage: () => Promise.resolve(undefined),
     },
-    permissions: { onRemoved: { addListener: () => undefined } },
+    permissions: {
+      onAdded: { addListener: () => undefined },
+      onRemoved: { addListener: () => undefined },
+      contains: () => Promise.resolve(false),
+    },
     tabs: {
       onUpdated: { addListener: () => undefined },
       onActivated: { addListener: () => undefined },
@@ -55,10 +60,13 @@ function stubChrome(): Stub {
         return Promise.resolve(undefined);
       },
     },
-    scripting: { executeScript: () => Promise.resolve([]) },
+    scripting: {
+      executeScript: () => Promise.resolve([]),
+      getRegisteredContentScripts: () => Promise.resolve([]),
+    },
     sidePanel: { setPanelBehavior: () => Promise.resolve() },
     storage: {
-      local: { setAccessLevel: stub.setAccessLevel },
+      local: { setAccessLevel: stub.setAccessLevel, get: () => Promise.resolve({}) },
       session: { setAccessLevel: stub.setAccessLevel },
       onChanged: { addListener: () => undefined },
     },

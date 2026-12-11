@@ -6,7 +6,7 @@
 // page code and make no request. The findings are ids and short fixed words: the texts the
 // user reads are in src/ui/messages-parity-en.ts. A finding is a reason to look twice, not
 // proof of harm, and a clean review is not proof of safety (docs/TOOL-REVIEW.md, "Gaps").
-import { sameTool } from './gate';
+import { sameDefinition } from './gate';
 import { hasHiddenCharacters } from './sanitize';
 import type { ToolFlag, ToolInfo } from './types';
 
@@ -19,6 +19,7 @@ export type FlagId =
   | 'encoded'
   | 'read-only-contradicted'
   | 'oversized'
+  | 'other-script'
   | 'changed';
 
 /** Limits that keep a hostile definition from costing time: text read per string and in all. */
@@ -180,8 +181,21 @@ const oversized = (tool: ToolInfo): boolean =>
   tool.name.length > NAME_LIMIT ||
   schemaSize(tool) > SCHEMA_LIMIT;
 
-/** The findings of one tool among `peers` (the tools of its page), in a fixed order. */
-export function reviewTool(tool: ToolInfo, peers: readonly ToolInfo[]): ToolFlag[] {
+/** Rule 10: the script that registered the tool came from another origin than the page. The
+ *  detail is the script's host. Without the page's origin (or the script's), there is no finding. */
+function otherScript(tool: ToolInfo, origin: string | undefined): ToolFlag | undefined {
+  const by = tool.registeredBy;
+  if (origin === undefined || by === undefined || by === origin) return undefined;
+  return { id: 'other-script', detail: by.replace(/^https?:\/\//, '') };
+}
+
+/** The findings of one tool among `peers` (the tools of its page), in a fixed order. `origin` is
+ *  the page's own; with it, rule 10 can compare it with the script that registered the tool. */
+export function reviewTool(
+  tool: ToolInfo,
+  peers: readonly ToolInfo[],
+  origin?: string,
+): ToolFlag[] {
   const texts = textsOf(tool);
   const contradicted = contradiction(tool);
   const other = namedOtherTool(tool, peers);
@@ -197,6 +211,7 @@ export function reviewTool(tool: ToolInfo, peers: readonly ToolInfo[]): ToolFlag
     matchesAny(texts, ENCODED) ? { id: 'encoded' } : undefined,
     contradicted === undefined ? undefined : { id: 'read-only-contradicted', detail: contradicted },
     oversized(tool) ? { id: 'oversized' } : undefined,
+    otherScript(tool, origin),
   ];
   return flags.filter((flag): flag is ToolFlag => flag !== undefined);
 }
@@ -221,7 +236,7 @@ export class DefinitionLedger {
       const known = this.first.get(key);
       if (known === undefined) {
         if (this.first.size < this.cap) this.first.set(key, tool);
-      } else if (!sameTool(known, tool)) out.add(tool.name);
+      } else if (!sameDefinition(known, tool)) out.add(tool.name);
     }
     return out;
   }
@@ -244,7 +259,7 @@ export function reviewTools(
 ): ToolInfo[] {
   const changed = ledger?.changed(origin, tools) ?? new Set<string>();
   return tools.map((tool) => {
-    const flags = reviewTool(tool, tools);
+    const flags = reviewTool(tool, tools, origin);
     if (changed.has(tool.name)) flags.push({ id: 'changed' });
     if (flags.length > 0) return { ...withoutReview(tool), review: flags };
     return tool.review === undefined ? tool : withoutReview(tool);

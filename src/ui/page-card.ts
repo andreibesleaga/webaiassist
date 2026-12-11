@@ -25,21 +25,61 @@ export interface CardView {
   readonly overridden: boolean;
   /** The "use anyway" button is offered (not for a remote model). */
   readonly canOverride: boolean;
+  /** Hosts of other sites whose scripts the page runs, and how many there are in all. */
+  readonly scripts?: { readonly hosts: readonly string[]; readonly count: number };
   /** Runs a tool by hand from its detail view (panel-manual-run.ts); absent: no such box. */
   readonly run?: RunByHand;
 }
 
 const TITLE_CAP = 200;
+const HOST_CAP = 280;
 
-function renderTools(doc: Document, rows: readonly ToolRow[], run?: RunByHand): void {
+/** The tool list, its Tools button and the line about scripts from other sites, drawn together
+ *  so the result does not depend on the order of the parts. With tools, the list stays as the user
+ *  left it (closed after a page with no tools). With no tools but a line about scripts, the list
+ *  is shown without the button and without the note about tool names: nothing is left to open. */
+function renderTools(doc: Document, view: CardView): void {
+  const rows = view.tools;
   const toggle = byId<HTMLButtonElement>(doc, 'tools-toggle');
-  const list = byId(doc, 'tools-rows');
-  const open = openRows(list);
-  list.replaceChildren(...rows.map((row) => toolItem(doc, row, run, open)));
+  const list = byId(doc, 'tools-list');
+  const rowsList = byId(doc, 'tools-rows');
+  const open = openRows(rowsList);
+  rowsList.replaceChildren(...rows.map((row) => toolItem(doc, row, view.run, open)));
+  const line = renderScripts(doc, view.scripts);
+  const wasShownForScripts = toggle.hidden && !list.hidden;
   toggle.hidden = rows.length === 0;
-  if (rows.length === 0) byId(doc, 'tools-list').hidden = true;
+  byId(doc, 'tools-note').hidden = rows.length === 0;
+  if (rows.length === 0) list.hidden = !line;
+  else if (wasShownForScripts) list.hidden = true;
+  toggle.setAttribute('aria-expanded', String(!list.hidden));
   const { reads, changes } = countEffects(rows);
   toggle.textContent = t('toolsToggle', { count: rows.length, reads, changes });
+}
+
+/** The one line about scripts from other sites; hidden when there are none. The hosts are the
+ *  page's own data: set as text, cut, hidden characters made visible. It asks nothing of the user.
+ *  Returns whether the line is shown. */
+function renderScripts(doc: Document, scripts: CardView['scripts']): boolean {
+  const line = byId(doc, 'tools-scripts');
+  const shown = scripts !== undefined && scripts.count > 0;
+  line.hidden = !shown;
+  line.textContent = shown ? scriptsText(scripts) : '';
+  return shown;
+}
+
+/** The words of the line: the hosts that can be shown, how many more, or only how many. */
+function scriptsText(scripts: NonNullable<CardView['scripts']>): string {
+  const hosts = scripts.hosts.map((host) => visible(host).slice(0, HOST_CAP));
+  const more = scripts.count - hosts.length;
+  if (hosts.length === 0) {
+    return t(scripts.count === 1 ? 'scriptsNoNamesOne' : 'scriptsNoNames', {
+      count: scripts.count,
+    });
+  }
+  const list = more > 0 ? t('scriptsMore', { hosts: hosts.join(', '), more }) : hosts.join(', ');
+  return scripts.count === 1
+    ? t('scriptsOne', { hosts: list })
+    : t('scriptsMany', { count: scripts.count, hosts: list });
 }
 
 /** "Graph: N items": one button in the chips row that opens the explorer tab (set as text). */
@@ -111,7 +151,7 @@ export function renderCard(doc: Document, view: CardView): void {
   renderChips(doc, view.facts);
   const lines = view.facts ? factLines(view.facts) : [];
   byId(doc, 'site-facts-list').replaceChildren(...lines.map((line) => element(doc, 'li', line)));
-  renderTools(doc, view.tools, view.run);
+  renderTools(doc, view);
   const read = byId<HTMLButtonElement>(doc, 'read-page');
   read.hidden = view.blocked;
   // With no tools, reading the page is the main way in; with tools it is the second choice.

@@ -47,6 +47,19 @@ describe('schema and annotation problems', () => {
   });
 });
 
+describe('toolReport and the page origin', () => {
+  it('carries the finding for a tool that a script of another origin added', () => {
+    const added = {
+      name: 'a',
+      description: 'd',
+      annotations: { readOnlyHint: true },
+      registeredBy: 'https://cdn.example',
+    };
+    expect(toolReport([added], undefined, 'https://shop.example')).toContain('other-script');
+    expect(toolReport([added])).not.toContain('other-script');
+  });
+});
+
 describe('toolReport', () => {
   const report = toolReport([good, { name: 'run', description: '' }]);
   it('lists the tools with their title and read-only mark', () => {
@@ -63,7 +76,7 @@ describe('toolReport', () => {
     expect(report).toContain('No flags');
   });
   it('states the draft date and that it is informational', () => {
-    expect(report).toContain('13 Nov 2026');
+    expect(report).toContain('24 Nov 2026');
     expect(report).toContain('a W3C Community Group draft');
     expect(report).toContain('informational, not a score or a certification');
     expect(report).not.toMatch(/\b(standard|certified|compatible|conforms)\b/i);

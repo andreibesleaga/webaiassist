@@ -34,6 +34,19 @@ describe('reviewFlags', () => {
     expect(rows[0]?.detail).toContain('delete');
   });
 
+  it('reports a tool that a script of another origin added, when it knows the page', () => {
+    const added = tool('list_items', 'Lists the items.', { registeredBy: 'https://cdn.example' });
+    expect(reviewFlags([added])).toEqual([]);
+    const rows = reviewFlags([added], 'https://shop.example');
+    expect(rows).toEqual([
+      {
+        tool: 'list_items',
+        flag: 'other-script',
+        detail: 'A script from another site (cdn.example) added this tool.',
+      },
+    ]);
+  });
+
   it('has a reason for every rule id', () => {
     expect(Object.keys(FLAG_REASONS).sort()).toEqual(
       [
@@ -44,6 +57,7 @@ describe('reviewFlags', () => {
         'link',
         'look-alike',
         'names-other-tool',
+        'other-script',
         'oversized',
         'read-only-contradicted',
       ].sort(),

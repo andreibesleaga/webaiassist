@@ -74,6 +74,46 @@ describe('tools of frames', () => {
     expect(ran).toEqual(['top_tool']);
   });
 
+  it('reads the window from `source`, the member name of the draft of 24 November 2026', async () => {
+    const holder: { win?: unknown } = {};
+    const context = {
+      getTools: () =>
+        Promise.resolve([
+          entry('top_tool', { source: holder.win }),
+          entry('frame_tool', { source: {} }),
+          entry('gone_tool', { source: null }),
+        ]),
+      executeTool: () => Promise.resolve('ok'),
+    };
+    const { win, runtime } = tab(context);
+    holder.win = win;
+    expect((await list(runtime)).tools.map((t) => t.name)).toEqual(['top_tool']);
+    const call = await runtime.deliver({
+      type: 'tools/call',
+      id: 'c-frame',
+      tabId: 1,
+      origin: ORIGIN,
+      name: 'frame_tool',
+      args: {},
+    });
+    expect(call).toMatchObject({ ok: false });
+  });
+
+  it('an entry that names both members must be the top window in both', async () => {
+    const holder: { win?: unknown } = {};
+    const context = {
+      getTools: () =>
+        Promise.resolve([
+          entry('both_top', { source: holder.win, window: holder.win }),
+          entry('mixed', { source: holder.win, window: {} }),
+        ]),
+      executeTool: () => Promise.resolve('ok'),
+    };
+    const { win, runtime } = tab(context);
+    holder.win = win;
+    expect((await list(runtime)).tools.map((t) => t.name)).toEqual(['both_top']);
+  });
+
   it('a frame cannot take the name of a top tool', async () => {
     const holder: { win?: unknown } = {};
     const context = {

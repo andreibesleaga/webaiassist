@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // One tool call of the agent loop: check the page is still on the run's site and the tool
 // is unchanged, ask through the confirmation gate, check again, call, record, fence.
-import { mustAsk, sameTool } from './gate';
+import { mustAsk, sameTool, showedAllFindings } from './gate';
 import type { HistorySpan } from './history';
 import { listedTools, runBuiltin } from './builtin-step';
 import type { ArgsValidator } from './ports/args-validator';
@@ -96,22 +96,46 @@ export async function listOnSite(
   return undefined;
 }
 
-/** Lists the tools again; false (and the call is refused) when the tool or the site changed. */
-async function stillSame(deps: ToolDeps, scope: RunScope, state: LoopState, call: Call) {
-  const fresh = await listOnSite(deps, scope, state);
-  if (!fresh) return false;
-  const name = call.tool.name;
-  if (
-    sameTool(
-      call.tool,
-      fresh.tools.find((t) => t.name === name),
-    )
-  )
-    return true;
-  state.tools = fresh.tools;
+/** The call is refused: the tool is not what the question showed. */
+function refuse(deps: ToolDeps, state: LoopState, name: string, tools: readonly ToolInfo[]) {
+  state.tools = tools;
   const text = `The page changed the tool "${quoteName(name)}" after it was listed. The call was refused.`;
   deps.ui.show({ kind: 'error', text });
   state.messages.push({ role: 'tool', content: text });
+}
+
+/** What the page lists at the moment of the check: the called tool as it is now, and all its tools. */
+interface Fresh {
+  readonly tool: ToolInfo;
+  readonly tools: readonly ToolInfo[];
+}
+
+/**
+ * Lists the tools again and gives back the tool as it is now, or undefined (the call is refused)
+ * when the tool or the site changed. The question is decided from this fresh tool: one that has a
+ * finding now is asked about even if it was listed without one.
+ */
+async function stillSame(
+  deps: ToolDeps,
+  scope: RunScope,
+  state: LoopState,
+  call: Call,
+): Promise<Fresh | undefined> {
+  const fresh = await listOnSite(deps, scope, state);
+  if (!fresh) return undefined;
+  const now = fresh.tools.find((t) => t.name === call.tool.name);
+  if (now !== undefined && sameTool(call.tool, now)) return { tool: now, tools: fresh.tools };
+  refuse(deps, state, call.tool.name, fresh.tools);
+  return undefined;
+}
+
+/** The check after the question: the tool is still the one shown, and it carries no finding that
+ *  the question did not show (one may appear, or replace another, while the user is deciding). */
+async function stillSameAfter(deps: ToolDeps, scope: RunScope, state: LoopState, call: Call) {
+  const now = await stillSame(deps, scope, state, call);
+  if (now === undefined) return false;
+  if (showedAllFindings(call.tool, now.tool)) return true;
+  refuse(deps, state, call.tool.name, now.tools);
   return false;
 }
 
@@ -168,10 +192,12 @@ export async function runTool(
   }
   // Checked before the question and again after it: the page may change the tool, or the
   // tab may leave the site, while the user decides.
-  if (!(await stillSame(deps, scope, state, call))) return false;
-  if (!(await siteOpen(deps, state, call))) return false;
-  if (!(await allowed(deps, scope, state, call))) return false;
-  if (!(await stillSame(deps, scope, state, call))) return false;
+  const fresh = await stillSame(deps, scope, state, call);
+  if (!fresh) return false;
+  const asked: Call = { ...call, tool: fresh.tool };
+  if (!(await siteOpen(deps, state, asked))) return false;
+  if (!(await allowed(deps, scope, state, asked))) return false;
+  if (!(await stillSameAfter(deps, scope, state, asked))) return false;
   const name = call.tool.name;
   deps.ui.show({ kind: 'tool-call', name, args: call.args });
   const result = await safeCall(deps, scope, call);
