@@ -166,14 +166,16 @@ pending now, and a test keeps it so; see [MANUAL-CHECKS.md](MANUAL-CHECKS.md)). 
 
 - Dependencies: exact pins, same major version, published at least 14 days earlier. Check
   the date with `npm view <package> time --json`. A major update is a recorded decision with a
-  reason. The one exception today is `@w3c/webmcp-polyfill` 0.1.0, its only version.
+  reason. The exceptions today are `@w3c/webmcp-polyfill` 0.1.0, its only version, and `minimatch` 11.0.10 (below).
 - `npm audit` reports nothing on 16 Nov 2026, for what ships in the extension and for the development
   tools. To get there the development tools took one major update with a reason (open security
   advisories): `vitest` and `@vitest/coverage-v8` 3.2.7 to 4.1.12, `markdownlint-cli2` 0.18.1 to 0.24.0.
   Five patched packages under them are pinned with `overrides` in `package.json`: `js-yaml` 4.3.2,
   `markdown-it` 14.3.3, `re2js` 2.8.8, `katex` 0.18.11, and `minimatch` 11.0.10 under
   `@typescript-eslint/typescript-estree`. Remove an override when the tool above it ships the patched
-  version itself.
+  version itself. `minimatch` 11.0.10 is an exception to the 14-day rule: it was pinned on 11 Dec 2026,
+  11 days after it was published, because every earlier 11.x version has an open advisory (11.0.9
+  included). It is a development tool only; the extension's zip does not contain it.
 - wllama (`@wllama/wllama`): a new version can change the engine file and the llama.cpp build.
   1. Update the exact pin in `package.json` and `package-lock.json`.
   2. Update `scripts/model-libs.json`: the package, the file's size and SHA-256 (`sha256sum` of
