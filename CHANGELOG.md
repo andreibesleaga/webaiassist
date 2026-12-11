@@ -2,7 +2,7 @@
 
 > **In short**
 >
-> - Version 0.1.2 shows which other sites' scripts a page runs, and marks a tool that a script from another site added. No new permission; the model's prompt is unchanged. Not released yet.
+> - Version 0.1.2 shows which other sites' scripts a page runs, and marks a tool that a script from another site added. No new permission; the model's prompt is unchanged. Released 2026-12-11.
 > - Version 0.1.1 moves the graphics-card models to the same engine as the processor models (llama.cpp, MIT) and removes WebLLM and four compiled model libraries whose repository states no licence. Released on 19 Nov 2026.
 > - Version 0.1.0 is the first release, of 16 Nov 2026; on the [Chrome Web Store](https://chromewebstore.google.com/detail/webaiassist/mekikidmpikblfalilhckiadncbjfppi) since 17 Nov 2026.
 > - It adds a side panel where a local AI model uses the page's WebMCP tools, through four model paths: graphics card, processor, Chrome's built-in model and a chat endpoint.
@@ -14,7 +14,7 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.2] - not yet released
+## [0.1.2] - 2026-12-11
 
 A page can load a script from another site, and that script can add or change a tool. This version makes
 that visible. It adds no permission: the manifest differs from 0.1.1 only in its version number.

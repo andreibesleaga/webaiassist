@@ -15,8 +15,8 @@ authors:
 license: Apache-2.0
 repository-code: 'https://github.com/andreibesleaga/webaiassist'
 url: 'https://agenticsystemcore.com/webaiassist'
-version: '0.1.1'
-date-released: 2026-11-19
+version: '0.1.2'
+date-released: 2026-12-11
 keywords:
   - WebMCP
   - browser extension
