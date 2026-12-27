@@ -53,7 +53,7 @@
     "ajv": "8.20.0",
     "force-graph": "1.52.0",
     "idb": "8.0.4",
-    "oxigraph": "0.5.13"
+    "oxigraph": "0.5.14"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
